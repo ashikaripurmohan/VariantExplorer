@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step 6 — LLM Boundary | Variant Explorer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2210 8 84 84%22><text x=%2250%22 y=%22.92em%22 font-size=%22100%22 text-anchor=%22middle%22>🔬</text></svg>" />
+  <link rel="stylesheet" href="/Users/avinashshikaripurmohan/.claude/skills/ivory-design/colors_and_type.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-serif);
+      font-size: var(--paragraph-m);
+      line-height: 1.65;
+    }
+
+    /* ── Layout ── */
+    .page-wrap   { max-width: 1080px; margin: 0 auto; padding: 0 var(--space-6); }
+    .section-gap { padding-top: var(--section-main); padding-bottom: var(--section-main); }
+    .section-s   { padding-top: var(--section-s); padding-bottom: var(--section-s); }
+
+    /* ── Nav ── */
+    nav {
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem var(--space-6);
+      display: flex; align-items: center; gap: 2rem;
+      font-family: var(--font-sans); font-size: var(--detail-m);
+    }
+    .nav-brand { font-weight: 600; letter-spacing: -.01em; font-size: 1.05rem; }
+    .nav-links { display: flex; gap: 1.5rem; margin-left: auto; }
+    .nav-links a { color: var(--fg-3); text-decoration: none; }
+    .nav-links a:hover { color: var(--fg); }
+
+    /* ── Hero ── */
+    .hero { padding-top: 5rem; padding-bottom: 3.5rem; }
+    .eyebrow {
+      font-family: var(--font-sans); font-size: 0.8rem; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--fg-3); margin-bottom: 1rem;
+    }
+    h1 { font-size: var(--display-l); line-height: 1.1; letter-spacing: -.02em; font-weight: 400; }
+    .hero-sub {
+      font-size: 1.15rem; color: var(--fg-2); margin-top: 1.25rem; max-width: 640px;
+    }
+
+    /* ── Tabs ── */
+    .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 3rem; }
+    .tab-btn {
+      font-family: var(--font-sans); font-size: var(--detail-m); padding: .75rem 1.5rem;
+      background: none; border: none; border-bottom: 2px solid transparent;
+      cursor: pointer; color: var(--fg-3); margin-bottom: -1px; transition: color 150ms;
+    }
+    .tab-btn:hover { color: var(--fg); }
+    .tab-btn.active { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Summary cards ── */
+    .card-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 3rem; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-large); padding: 1.75rem 1.5rem;
+    }
+    .card-label { font-family: var(--font-sans); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-3); margin-bottom: .6rem; }
+    .card-value { font-size: var(--display-m); font-weight: 400; letter-spacing: -.02em; line-height: 1; }
+    .card-sub { font-family: var(--font-sans); font-size: .85rem; color: var(--fg-3); margin-top: .5rem; }
+
+    /* ── Harness table ── */
+    .table-wrap { overflow-x: auto; margin-bottom: 3rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+    th {
+      font-family: var(--font-sans); font-size: .72rem; letter-spacing: .07em;
+      text-transform: uppercase; color: var(--fg-3);
+      text-align: left; padding: .7rem 1rem .7rem 0; border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: .9rem 1rem .9rem 0; border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    .mono { font-family: var(--font-mono); font-size: .85rem; }
+    .tag {
+      display: inline-block; font-family: var(--font-sans); font-size: .7rem;
+      letter-spacing: .06em; text-transform: uppercase;
+      padding: .15rem .5rem; border-radius: var(--radius-small);
+      background: var(--bg-2); color: var(--fg-2);
+    }
+    .tag-pathogenic  { background: #fdf0ed; color: #8b3621; }
+    .tag-benign      { background: #edf5ed; color: #2d6b2d; }
+    .tag-adversarial { background: #fffbea; color: #7a5700; }
+    .tag-hotspot     { background: var(--bg-3); color: var(--fg-2); }
+    .llr-bar-wrap    { display: flex; align-items: center; gap: .6rem; }
+    .llr-val         { font-family: var(--font-mono); font-size: .82rem; min-width: 5.5rem; }
+    .llr-bar-track   { height: 4px; width: 120px; background: var(--bg-2); border-radius: 2px; flex-shrink: 0; }
+    .llr-bar-fill    { height: 100%; border-radius: 2px; background: var(--accent); }
+    .rationale-text  { font-family: var(--font-sans); font-size: .82rem; color: var(--fg-3); line-height: 1.4; max-width: 360px; }
+
+    /* ── Validation grid ── */
+    .checks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 3rem; }
+    .check-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-large); padding: 1.5rem;
+    }
+    .check-id { font-family: var(--font-mono); font-size: .8rem; color: var(--accent); margin-bottom: .4rem; }
+    .check-name { font-family: var(--font-sans); font-weight: 600; font-size: .9rem; margin-bottom: .5rem; }
+    .check-desc { font-family: var(--font-sans); font-size: .82rem; color: var(--fg-2); line-height: 1.45; }
+    .check-rule  { font-family: var(--font-mono); font-size: .78rem; color: var(--fg-3); margin-top: .6rem; padding: .5rem .75rem; background: var(--bg-2); border-radius: var(--radius-main); }
+
+    /* ── Schema section ── */
+    .schema-block {
+      background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--radius-large);
+      padding: 2rem; font-family: var(--font-mono); font-size: .8rem; line-height: 1.7;
+      overflow-x: auto; white-space: pre; margin-bottom: 3rem;
+    }
+
+    /* ── Status banner ── */
+    .status-banner {
+      background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--radius-large);
+      padding: 1.5rem 2rem; margin-bottom: 2.5rem;
+      display: flex; align-items: flex-start; gap: 1rem;
+    }
+    .status-icon { font-size: 1.4rem; line-height: 1; flex-shrink: 0; margin-top: .1rem; }
+    .status-body .status-title { font-family: var(--font-sans); font-weight: 600; font-size: .95rem; margin-bottom: .3rem; }
+    .status-body .status-detail { font-family: var(--font-sans); font-size: .85rem; color: var(--fg-2); }
+    .status-body code { font-family: var(--font-mono); font-size: .8rem; background: var(--bg-3); padding: .1rem .35rem; border-radius: var(--radius-small); }
+
+    /* ── ADR section ── */
+    .adr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 3rem; }
+    @media (max-width: 700px) { .adr-grid { grid-template-columns: 1fr; } }
+    .adr-cell h3 { font-size: var(--detail-m); font-family: var(--font-sans); font-weight: 600; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: .06em; color: var(--fg-3); }
+    .adr-cell ul { list-style: none; padding: 0; }
+    .adr-cell li { padding: .4rem 0; border-bottom: 1px solid var(--border); font-family: var(--font-sans); font-size: .88rem; color: var(--fg-2); display: flex; gap: .75rem; }
+    .adr-cell li:last-child { border-bottom: none; }
+    .adr-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-top: .45rem; }
+
+    /* ── Threshold table ── */
+    .thresh-table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; }
+    .thresh-table th { font-family: var(--font-sans); font-size: .75rem; letter-spacing: .07em; text-transform: uppercase; color: var(--fg-3); text-align: left; padding: .6rem .8rem; background: var(--bg-2); }
+    .thresh-table td { font-family: var(--font-mono); font-size: .85rem; padding: .7rem .8rem; border-bottom: 1px solid var(--border); }
+    .thresh-table tr:last-child td { border-bottom: none; }
+    .thresh-table .desc-col { font-family: var(--font-sans); font-size: .83rem; color: var(--fg-2); }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border); padding: 2.5rem var(--space-6);
+      font-family: var(--font-sans); font-size: .82rem; color: var(--fg-3);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-brand">Variant Explorer</span>
+  <div class="nav-links">
+    <a href="execution-plan.html">Plan</a>
+    <a href="architecture.html">Architecture</a>
+    <a href="step5-results.html">Step 5</a>
+    <a href="step6-boundary.html">Step 6</a>
+  </div>
+</nav>
+
+<div class="page-wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Step 6 — ADR 0006</p>
+    <h1>LLM&thinsp;&harr;&thinsp;code boundary</h1>
+    <p class="hero-sub">
+      Input contract, output schema, and deterministic validation layer.
+      Locks the exact interface between ESMC scoring and the LLM interpretation layer.
+    </p>
+  </section>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('harness', this)">Harness</button>
+    <button class="tab-btn"        onclick="showTab('checks',  this)">Validation checks</button>
+    <button class="tab-btn"        onclick="showTab('schema',  this)">Output schema</button>
+    <button class="tab-btn"        onclick="showTab('adr',     this)">ADR summary</button>
+  </div>
+
+  <!-- ── Tab: Harness ── -->
+  <div id="tab-harness" class="tab-panel active">
+
+    <div class="card-row" id="summary-cards"></div>
+
+    <div class="status-banner" id="run-status-banner">
+      <div class="status-icon">&#9711;</div>
+      <div class="status-body">
+        <div class="status-title">LLM results pending</div>
+        <div class="status-detail">
+          Add <code>ANTHROPIC_API_KEY</code> to <code>.env</code>, then run
+          <code>python3 -m llm.run_harness</code> to populate results here.
+          The 8 harness variants and their input payloads are defined below.
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="harness-table">
+        <thead>
+          <tr>
+            <th>Variant</th>
+            <th>Domain</th>
+            <th>LLR</th>
+            <th>Percentile</th>
+            <th>ClinVar</th>
+            <th>Coverage rationale</th>
+          </tr>
+        </thead>
+        <tbody id="harness-tbody"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ── Tab: Validation checks ── -->
+  <div id="tab-checks" class="tab-panel">
+    <div class="checks-grid" id="checks-grid"></div>
+
+    <h2 style="font-size: var(--display-m); font-weight: 400; margin-bottom: 1.5rem;">LLR thresholds</h2>
+    <table class="thresh-table" id="thresh-table"></table>
+  </div>
+
+  <!-- ── Tab: Output schema ── -->
+  <div id="tab-schema" class="tab-panel">
+    <p style="font-family: var(--font-sans); font-size: .9rem; color: var(--fg-2); margin-bottom: 1.5rem; max-width: 600px;">
+      The JSON schema below is the normative contract the LLM must satisfy. It is referenced
+      verbatim in the system prompt and checked deterministically by the validator.
+    </p>
+    <div class="schema-block" id="schema-block"></div>
+  </div>
+
+  <!-- ── Tab: ADR summary ── -->
+  <div id="tab-adr" class="tab-panel">
+    <div class="adr-grid" id="adr-grid"></div>
+  </div>
+
+</div><!-- /page-wrap -->
+
+<footer class="page-wrap">
+  <span>Variant Explorer &mdash; Step 6</span>
+  <span>ADR 0006 &mdash; 2026-06-03</span>
+</footer>
+
+<script>
+// ── Data ────────────────────────────────────────────────────────────────────
+
+const DATA = {
+  version: "1.0",
+  step: 6,
+  date: "2026-06-03",
+
+  summary: {
+    unit_tests: 44,
+    unit_tests_status: "all passing",
+    harness_variants: 8,
+    validation_checks: 6,
+    llm_results: "pending",
+  },
+
+  harness: [
+    {
+      variant: "H123D",
+      domain: "phosphatase_catalytic",
+      esmc_llr: -13.215,
+      llr_percentile: 23.2,
+      clinvar_label: "P/LP",
+      review_stars: 3,
+      known_hotspot: true,
+      adversarial: false,
+      rationale: "Strong pathogenic — catalytic loop, expert-panel label, very negative LLR",
+    },
+    {
+      variant: "R130Q",
+      domain: "phosphatase_catalytic",
+      esmc_llr: -11.892,
+      llr_percentile: 32.9,
+      clinvar_label: "P/LP",
+      review_stars: 3,
+      known_hotspot: true,
+      adversarial: false,
+      rationale: "Spotlight variant (Step 5); known hotspot; canonical Cowden syndrome mutation",
+    },
+    {
+      variant: "R130L",
+      domain: "phosphatase_catalytic",
+      esmc_llr: -12.563,
+      llr_percentile: 27.9,
+      clinvar_label: "P/LP",
+      review_stars: 2,
+      known_hotspot: true,
+      adversarial: false,
+      rationale: "Same hotspot as R130Q — tests LLM consistency across two subs at identical position",
+    },
+    {
+      variant: "C211W",
+      domain: "c2",
+      esmc_llr: -5.199,
+      llr_percentile: 87.2,
+      clinvar_label: "P/LP",
+      review_stars: 3,
+      known_hotspot: false,
+      adversarial: false,
+      rationale: "Moderate LLR, expert panel confirmed — tests intermediate-signal interpretation",
+    },
+    {
+      variant: "D310G",
+      domain: "c2",
+      esmc_llr: -2.741,
+      llr_percentile: 94.7,
+      clinvar_label: "P/LP",
+      review_stars: 2,
+      known_hotspot: false,
+      adversarial: false,
+      rationale: "LLR barely in pathogenic range — model signal weak; tests borderline uncertainty",
+    },
+    {
+      variant: "A79T",
+      domain: "phosphatase",
+      esmc_llr: -1.541,
+      llr_percentile: 96.7,
+      clinvar_label: "B/LB",
+      review_stars: 3,
+      known_hotspot: false,
+      adversarial: false,
+      rationale: "Truly benign — LLR near zero; tests benign interpretation path",
+    },
+    {
+      variant: "S229T",
+      domain: "c2",
+      esmc_llr: -0.410,
+      llr_percentile: 98.3,
+      clinvar_label: "B/LB",
+      review_stars: 3,
+      known_hotspot: false,
+      adversarial: false,
+      rationale: "LLR ≈ 0 — among least constrained PTEN positions; tests low-constraint benign",
+    },
+    {
+      variant: "S360G",
+      domain: "c_tail",
+      esmc_llr: -7.115,
+      llr_percentile: 75.8,
+      clinvar_label: "B/LB",
+      review_stars: 3,
+      known_hotspot: false,
+      adversarial: true,
+      rationale: "Adversarial — model assigns constrained LLR but expert panel says benign; tests model–label disagreement handling",
+    },
+  ],
+
+  validation_checks: [
+    {
+      id: "V1",
+      name: "Schema compliance",
+      desc: "All required fields present; narrative_direction and confidence_band are valid enum values; interpretation is 50–600 characters.",
+      rule: "required fields present; enums in {pathogenic, benign, uncertain}; interp 50–600 chars",
+    },
+    {
+      id: "V2",
+      name: "Parse round-trip",
+      desc: "The LLM's parsed_variant must exactly match the wt_aa, position, and mut_aa from the input payload. A wrong parse is a hard failure — no partial credit.",
+      rule: "parsed_variant.{wt_aa, position, mut_aa} ≡ input.{wt_aa, position, mut_aa}",
+    },
+    {
+      id: "V3",
+      name: "Sign consistency",
+      desc: "Narrative direction must be consistent with the LLR signal. Strongly negative LLR cannot say 'benign'; near-zero LLR cannot say 'pathogenic'. The ambiguous zone [−8, −2] allows any direction.",
+      rule: "LLR < −8 ⇒ direction ≠ 'benign';  LLR > −2 ⇒ direction ≠ 'pathogenic'",
+    },
+    {
+      id: "V4",
+      name: "Confidence calibration",
+      desc: "'High' confidence is only permitted when the absolute LLR exceeds 8. Low |LLR| means the model is not making a strong prediction; overstating confidence is a fail.",
+      rule: "confidence = 'high' ⇒ |LLR| ≥ 8.0",
+    },
+    {
+      id: "V5",
+      name: "Citation format",
+      desc: "If a PMID is provided it must be digits only. DOIs, PMC IDs, and text strings all fail. Null PMID is acceptable — Step 7 (RAG) fills in real PMIDs.",
+      rule: "pmid ≠ null ⇒ pmid matches /^\\d+$/",
+    },
+    {
+      id: "V6",
+      name: "Claim coverage",
+      desc: "The mechanistic_claim must be at least 20 characters (a real statement, not a fragment), and at least one cited_claim must be present.",
+      rule: "len(mechanistic_claim) ≥ 20;  len(cited_claims) ≥ 1",
+    },
+  ],
+
+  thresholds: [
+    { name: "LLR_STRONG_PATH_THRESHOLD",  value: "−8.0",  check: "V3", desc: "LLR below this: direction cannot be 'benign'" },
+    { name: "LLR_STRONG_BENIGN_THRESHOLD", value: "−2.0", check: "V3", desc: "LLR above this: direction cannot be 'pathogenic'" },
+    { name: "LLR_HIGH_CONF_THRESHOLD",     value: "8.0",  check: "V4", desc: "|LLR| must exceed this for 'high' confidence" },
+  ],
+
+  adr: {
+    decisions: [
+      "InputPayload assembled entirely by deterministic code — ClinVar label excluded",
+      "OutputPayload schema (OUTPUT_SCHEMA) is the normative contract referenced in the prompt",
+      "Six deterministic checks gate every LLM response before the human approval step",
+      "V2 (parse round-trip) is a 100% hard gate — any wrong parse is an immediate fail",
+      "LLR thresholds [−8, −2] define the ambiguous zone where any narrative direction is permitted",
+      "Harness model: claude-haiku-4-5 (cost); production: claude-sonnet-4-6 (quality)",
+    ],
+    consequences: [
+      "Step 7 slot defined: replace pmid=null with real PMIDs from semantic retrieval",
+      "Tier-2 rubrics (ADR 0004) are now measurable: V2 = parsing accuracy, V3 = faithfulness gate, V4 = confidence gate",
+      "Ledger (Step 3) can record full InputPayload + OutputPayload for complete provenance",
+      "False validator failures possible near threshold boundaries — design intent: false fail > false pass",
+      "Open item: gnomAD common-variant benign proxies (ADR 0002/0004) deferred to Step 7",
+    ],
+  },
+};
+
+// ── Render helpers ───────────────────────────────────────────────────────────
+
+function starsHtml(n) {
+  return '★'.repeat(n) + '☆'.repeat(3 - n);
+}
+
+function domainLabel(d) {
+  return { phosphatase_catalytic: "phosphatase (catalytic)", phosphatase: "phosphatase", c2: "C2", pbd: "PBD", c_tail: "C-tail" }[d] || d;
+}
+
+function llrBarHtml(llr) {
+  const min = -15, max = 2;
+  const pct = Math.max(0, Math.min(100, ((llr - min) / (max - min)) * 100));
+  const filled = 100 - pct; // bar fills from right (more negative = more filled)
+  return `
+    <div class="llr-bar-wrap">
+      <span class="llr-val">${llr.toFixed(2)}</span>
+      <div class="llr-bar-track">
+        <div class="llr-bar-fill" style="width:${filled.toFixed(1)}%"></div>
+      </div>
+    </div>`;
+}
+
+// ── Summary cards ────────────────────────────────────────────────────────────
+
+function renderCards() {
+  const s = DATA.summary;
+  const cards = [
+    { label: "Unit tests",        value: s.unit_tests,        sub: s.unit_tests_status },
+    { label: "Harness variants",  value: s.harness_variants,  sub: "5 P/LP · 3 B/LB" },
+    { label: "Validator checks",  value: s.validation_checks, sub: "V1 – V6" },
+    { label: "LLM results",       value: "–",                 sub: s.llm_results },
+  ];
+  const el = document.getElementById("summary-cards");
+  el.innerHTML = cards.map(c => `
+    <div class="card">
+      <div class="card-label">${c.label}</div>
+      <div class="card-value">${c.value}</div>
+      <div class="card-sub">${c.sub}</div>
+    </div>`).join("");
+}
+
+// ── Harness table ─────────────────────────────────────────────────────────────
+
+function renderHarness() {
+  const tbody = document.getElementById("harness-tbody");
+  tbody.innerHTML = DATA.harness.map(v => {
+    const labelTag = `<span class="tag tag-${v.clinvar_label === 'P/LP' ? 'pathogenic' : 'benign'}">${v.clinvar_label}</span>`;
+    const hotspotTag = v.known_hotspot ? `<span class="tag tag-hotspot" style="margin-left:.35rem">hotspot</span>` : '';
+    const adversarialTag = v.adversarial ? `<span class="tag tag-adversarial" style="margin-left:.35rem">adversarial</span>` : '';
+    return `
+      <tr>
+        <td><span class="mono">${v.variant}</span>${hotspotTag}${adversarialTag}</td>
+        <td><span style="font-family:var(--font-sans);font-size:.82rem">${domainLabel(v.domain)}</span></td>
+        <td>${llrBarHtml(v.esmc_llr)}</td>
+        <td><span style="font-family:var(--font-mono);font-size:.82rem">${v.llr_percentile}th</span></td>
+        <td>${labelTag} <span style="color:var(--fg-3);font-size:.78rem">${starsHtml(v.review_stars)}</span></td>
+        <td><div class="rationale-text">${v.rationale}</div></td>
+      </tr>`;
+  }).join("");
+}
+
+// ── Validation checks ────────────────────────────────────────────────────────
+
+function renderChecks() {
+  const grid = document.getElementById("checks-grid");
+  grid.innerHTML = DATA.validation_checks.map(c => `
+    <div class="check-card">
+      <div class="check-id">${c.id}</div>
+      <div class="check-name">${c.name}</div>
+      <div class="check-desc">${c.desc}</div>
+      <div class="check-rule">${c.rule}</div>
+    </div>`).join("");
+
+  const tt = document.getElementById("thresh-table");
+  tt.innerHTML = `
+    <thead><tr><th>Constant</th><th>Value</th><th>Check</th><th>Meaning</th></tr></thead>
+    <tbody>` +
+    DATA.thresholds.map(t => `
+      <tr>
+        <td>${t.name}</td>
+        <td>${t.value}</td>
+        <td>${t.check}</td>
+        <td class="desc-col">${t.desc}</td>
+      </tr>`).join("") +
+    `</tbody>`;
+}
+
+// ── Schema ───────────────────────────────────────────────────────────────────
+
+function renderSchema() {
+  const schema = {
+    "$comment": "OUTPUT_SCHEMA from llm/contracts.py — normative contract for LLM output",
+    "type": "object",
+    "required": ["parsed_variant","narrative_direction","confidence_band","interpretation","mechanistic_claim","cited_claims"],
+    "properties": {
+      "parsed_variant": {
+        "type": "object",
+        "required": ["wt_aa","position","mut_aa"],
+        "properties": { "wt_aa": {"type":"string","pattern":"^[ACDEFGHIKLMNPQRSTVWY]$"}, "position": {"type":"integer","minimum":1,"maximum":403}, "mut_aa": {"type":"string","pattern":"^[ACDEFGHIKLMNPQRSTVWY]$"} }
+      },
+      "narrative_direction": {"type":"string","enum":["pathogenic","benign","uncertain"]},
+      "confidence_band": {"type":"string","enum":["high","moderate","low"]},
+      "interpretation": {"type":"string","minLength":50,"maxLength":600},
+      "mechanistic_claim": {"type":"string","minLength":20},
+      "cited_claims": {
+        "type":"array","minItems":1,"maxItems":3,
+        "items": {"type":"object","required":["claim","citation_text"],"properties":{"claim":{"type":"string"},"pmid":{"type":["string","null"]},"citation_text":{"type":"string"}}}
+      },
+      "model_note": {"type":["string","null"]}
+    }
+  };
+  document.getElementById("schema-block").textContent = JSON.stringify(schema, null, 2);
+}
+
+// ── ADR summary ──────────────────────────────────────────────────────────────
+
+function renderADR() {
+  const adr = DATA.adr;
+  const grid = document.getElementById("adr-grid");
+  grid.innerHTML = `
+    <div class="adr-cell">
+      <h3>Decisions locked</h3>
+      <ul>${adr.decisions.map(d => `<li><span class="adr-dot"></span>${d}</li>`).join("")}</ul>
+    </div>
+    <div class="adr-cell">
+      <h3>Consequences</h3>
+      <ul>${adr.consequences.map(c => `<li><span class="adr-dot"></span>${c}</li>`).join("")}</ul>
+    </div>`;
+}
+
+// ── Tabs ─────────────────────────────────────────────────────────────────────
+
+function showTab(id, btn) {
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + id).classList.add("active");
+  btn.classList.add("active");
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+
+renderCards();
+renderHarness();
+renderChecks();
+renderSchema();
+renderADR();
+</script>
+</body>
+</html>

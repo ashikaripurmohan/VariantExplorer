@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Golden Set — Data Map</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2210 8 84 84%22><text x=%2250%22 y=%22.92em%22 font-size=%22100%22 text-anchor=%22middle%22>%F0%9F%94%AC</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+/* ── Ivory design system tokens ── */
+:root {
+  --bg:        #faf9f5;
+  --bg-2:      #f0eee6;
+  --bg-3:      #e8e6dc;
+  --surface:   #ffffff;
+  --fg:        #141413;
+  --fg-2:      #3d3d3a;
+  --fg-3:      #5e5d59;
+  --border:    rgba(20,20,19,.10);
+  --border-h:  rgba(20,20,19,.20);
+  --accent:    #c6613f;
+  --clay:      #d97757;
+  --olive:     #788c5d;
+  --sky:       #4a7fa5;
+  --plum:      #7a5c88;
+  --font-serif:'Source Serif 4',Georgia,serif;
+  --font-sans: 'Geist',system-ui,sans-serif;
+  --font-mono: 'JetBrains Mono',monospace;
+  --radius:    0.5rem;
+  --radius-lg: 1rem;
+  --radius-pill:100vw;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  padding: 3rem 1.5rem 6rem;
+}
+.wrap { max-width: 1060px; margin: 0 auto; }
+
+/* header */
+.eyebrow { font-size: .7rem; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--accent); font-weight: 600; margin-bottom: .5rem; }
+h1 { font-family: var(--font-serif); font-size: 2.6rem; font-weight: 600;
+  letter-spacing: -.02em; line-height: 1.1; margin-bottom: .4rem; }
+.subtitle { font-family: var(--font-serif); font-size: 1.1rem; color: var(--fg-2);
+  margin-bottom: 3rem; line-height: 1.5; max-width: 680px; }
+
+/* section labels */
+.section-label { font-size: .68rem; letter-spacing: .16em; text-transform: uppercase;
+  font-weight: 600; color: var(--fg-3); margin-bottom: 1rem; }
+
+/* ── Data flow diagram ── */
+.flow { display: grid; grid-template-rows: auto auto auto; gap: 0; margin-bottom: 3.5rem; }
+
+.flow-sources { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.source-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem 1.2rem;
+  position: relative;
+}
+.source-card .src-tag {
+  font-family: var(--font-mono); font-size: .65rem; font-weight: 500;
+  color: var(--surface); padding: .15rem .55rem; border-radius: var(--radius-pill);
+  display: inline-block; margin-bottom: .6rem;
+}
+.source-card h3 { font-family: var(--font-serif); font-size: 1.1rem; font-weight: 600;
+  margin-bottom: .25rem; }
+.source-card p { font-size: .82rem; color: var(--fg-2); line-height: 1.5; }
+.source-card .url { font-family: var(--font-mono); font-size: .62rem; color: var(--fg-3);
+  margin-top: .5rem; word-break: break-all; }
+.source-card .size-badge { font-family: var(--font-mono); font-size: .65rem;
+  background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--radius-pill);
+  padding: .1rem .5rem; color: var(--fg-2); margin-top: .4rem; display: inline-block; }
+
+/* arrows between rows */
+.flow-arrows { display: grid; grid-template-columns: repeat(3,1fr); height: 52px; }
+.arrow-col { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.arrow-line { width: 2px; flex: 1; background: var(--border-h); }
+.arrow-head { width: 0; height: 0; border-left: 6px solid transparent;
+  border-right: 6px solid transparent; border-top: 8px solid var(--fg-3); }
+
+/* convergence arrows — many-to-one */
+.flow-converge { position: relative; height: 60px; margin: 0; }
+.flow-converge svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* pipeline box */
+.pipeline-box {
+  background: var(--fg);
+  color: var(--bg);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem 1.5rem;
+  display: flex; align-items: center; gap: 1.2rem;
+}
+.pipeline-box .pipe-icon { font-size: 1.6rem; flex-shrink: 0; }
+.pipeline-box h3 { font-family: var(--font-mono); font-size: .95rem; font-weight: 500;
+  margin-bottom: .2rem; color: var(--bg); }
+.pipeline-box p { font-size: .82rem; color: rgba(250,249,245,.65); line-height: 1.5; }
+.pipeline-box .steps { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; }
+.step-chip { font-family: var(--font-mono); font-size: .62rem; background: rgba(250,249,245,.12);
+  border: 1px solid rgba(250,249,245,.2); color: rgba(250,249,245,.8);
+  padding: .15rem .6rem; border-radius: var(--radius-pill); }
+
+/* diverge arrows — one-to-many */
+.flow-diverge { position: relative; height: 60px; }
+.flow-diverge svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* output files grid */
+.output-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.file-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.1rem;
+  position: relative;
+  overflow: hidden;
+}
+.file-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--card-accent, var(--fg-3));
+}
+.file-card .file-name { font-family: var(--font-mono); font-size: .7rem; font-weight: 500;
+  color: var(--fg-2); margin-bottom: .4rem; word-break: break-all; }
+.file-card .file-desc { font-family: var(--font-serif); font-size: .94rem; color: var(--fg);
+  line-height: 1.4; margin-bottom: .6rem; }
+.file-card .file-meta { font-size: .72rem; color: var(--fg-3); line-height: 1.6; }
+.file-card .file-meta b { color: var(--fg-2); font-weight: 500; }
+.sealed-badge {
+  display: inline-flex; align-items: center; gap: .3rem;
+  font-family: var(--font-mono); font-size: .6rem; font-weight: 500;
+  background: #fff3cd; border: 1px solid #e0c96e; color: #7a6210;
+  padding: .15rem .55rem; border-radius: var(--radius-pill); margin-top: .5rem;
+}
+
+/* ── Distributions ── */
+.dist-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 3.5rem; }
+.dist-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.3rem 1.4rem;
+}
+.dist-card h4 { font-family: var(--font-sans); font-size: .72rem; letter-spacing: .14em;
+  text-transform: uppercase; font-weight: 600; color: var(--fg-3); margin-bottom: 1rem; }
+
+/* stacked bar */
+.stacked-bar { height: 36px; border-radius: .4rem; overflow: hidden;
+  display: flex; margin-bottom: .8rem; }
+.bar-seg { display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono); font-size: .65rem; font-weight: 500;
+  color: rgba(255,255,255,.92); transition: flex .6s cubic-bezier(.22,1,.36,1); }
+
+/* legend */
+.legend { display: flex; gap: 1rem; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: .4rem; font-size: .78rem; color: var(--fg-2); }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* horizontal comparison bars */
+.compare-rows { display: flex; flex-direction: column; gap: .8rem; }
+.compare-row { display: grid; grid-template-columns: 160px 1fr 60px; align-items: center; gap: .8rem; }
+.compare-label { font-size: .8rem; color: var(--fg-2); text-align: right; }
+.compare-bar-wrap { height: 24px; background: var(--bg-2); border-radius: .3rem; overflow: hidden; }
+.compare-bar { height: 100%; border-radius: .3rem;
+  transition: width .8s cubic-bezier(.22,1,.36,1); }
+.compare-val { font-family: var(--font-mono); font-size: .75rem; color: var(--fg-2); }
+
+/* big stat */
+.big-stat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; margin-bottom: 3.5rem; }
+.stat-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem 1.2rem;
+}
+.stat-num { font-family: var(--font-serif); font-size: 2.2rem; font-weight: 600;
+  letter-spacing: -.03em; line-height: 1; color: var(--fg); margin-bottom: .3rem; }
+.stat-label { font-size: .78rem; color: var(--fg-2); line-height: 1.4; }
+.stat-sub { font-family: var(--font-mono); font-size: .65rem; color: var(--fg-3); margin-top: .3rem; }
+
+/* R130Q spotlight */
+.spotlight {
+  background: var(--fg);
+  color: var(--bg);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem 1.6rem;
+  margin-bottom: 3.5rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+.spotlight .sp-label { font-size: .68rem; letter-spacing: .15em; text-transform: uppercase;
+  color: rgba(250,249,245,.5); font-weight: 600; margin-bottom: .3rem; }
+.spotlight .sp-val { font-family: var(--font-serif); font-size: 1.8rem; font-weight: 600;
+  line-height: 1.1; }
+.spotlight .sp-desc { font-size: .82rem; color: rgba(250,249,245,.65); margin-top: .3rem; line-height: 1.4; }
+.spotlight .sp-divider { width: 1px; background: rgba(250,249,245,.15); align-self: stretch; }
+.sp-accent-pos { color: #7abf7a; }
+.sp-accent-neg { color: #e07a5f; }
+
+/* ── key takeaway ── */
+.takeaway {
+  border-left: 3px solid var(--accent);
+  padding: .9rem 1.2rem;
+  background: var(--bg-2);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  margin-bottom: 2rem;
+}
+.takeaway p { font-family: var(--font-serif); font-size: 1.05rem; color: var(--fg); line-height: 1.5; }
+.takeaway b { font-weight: 600; }
+
+footer { font-family: var(--font-mono); font-size: .68rem; color: var(--fg-3);
+  margin-top: 4rem; text-align: center; }
+
+@media (max-width: 760px) {
+  .flow-sources, .output-grid, .dist-grid, .big-stat-grid { grid-template-columns: 1fr; }
+  .spotlight { grid-template-columns: 1fr; }
+  .sp-divider { display: none; }
+  .compare-row { grid-template-columns: 110px 1fr 50px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- header -->
+  <p class="eyebrow">Variant Explorer · Step 4</p>
+  <h1>Golden set — data map</h1>
+  <p class="subtitle">Where every file in <code style="font-family:var(--font-mono);font-size:.9em;background:var(--bg-2);padding:.1em .4em;border-radius:.25rem">golden/</code> came from, what it contains, and how the data is distributed across PTEN&rsquo;s 403 amino acids.</p>
+
+  <!-- ── BIG STATS ── -->
+  <p class="section-label">At a glance</p>
+  <div class="big-stat-grid">
+    <div class="stat-card">
+      <div class="stat-num">403</div>
+      <div class="stat-label">Amino acids in PTEN — UniProt P60484, canonical isoform</div>
+      <div class="stat-sub">SHA-256 locked in manifest.json</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">242</div>
+      <div class="stat-label">ClinVar variants — missense SNVs with ≥1★ review, no conflicts</div>
+      <div class="stat-sub">235 pathogenic · 7 benign</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">12,343</div>
+      <div class="stat-label">DMS variants total across both ProteinGym assays</div>
+      <div class="stat-sub">5,083 Matreyek · 7,260 Mighell</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">0</div>
+      <div class="stat-label">Sequence mismatches against P60484 across all DMS rows</div>
+      <div class="stat-sub">All 12,343 positions validated</div>
+    </div>
+  </div>
+
+  <!-- ── FLOW DIAGRAM ── -->
+  <p class="section-label">Data provenance — sources → pipeline → files</p>
+  <div class="flow" style="margin-bottom:3.5rem">
+
+    <!-- Row 1: sources -->
+    <div class="flow-sources">
+      <div class="source-card">
+        <span class="src-tag" style="background:#4a7fa5">UniProt</span>
+        <h3>P60484 FASTA</h3>
+        <p>The official canonical PTEN sequence — 403 amino acids, single isoform. Every downstream step validates against this.</p>
+        <div class="url">rest.uniprot.org/uniprotkb/P60484.fasta</div>
+        <span class="size-badge">~1 KB</span>
+      </div>
+      <div class="source-card">
+        <span class="src-tag" style="background:#c6613f">ClinVar · NCBI FTP</span>
+        <h3>variant_summary.txt.gz</h3>
+        <p>The full ClinVar variant flat-file, streamed and filtered in real time. Only PTEN GRCh38 SNV rows are kept.</p>
+        <div class="url">ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/variant_summary.txt.gz</div>
+        <span class="size-badge">~200 MB compressed</span>
+      </div>
+      <div class="source-card">
+        <span class="src-tag" style="background:#788c5d">ProteinGym · Zenodo</span>
+        <h3>DMS substitutions zip</h3>
+        <p>Bulk ProteinGym release (v1.3). PTEN files extracted in-memory — no need to download 250+ other proteins.</p>
+        <div class="url">zenodo.org · record 15293562 · DMS_ProteinGym_substitutions.zip</div>
+        <span class="size-badge">43 MB zip</span>
+      </div>
+    </div>
+
+    <!-- convergence SVG -->
+    <div class="flow-converge">
+      <svg viewBox="0 0 1000 60" preserveAspectRatio="none">
+        <!-- left line -->
+        <line x1="167" y1="0" x2="500" y2="58" stroke="rgba(20,20,19,.18)" stroke-width="2"/>
+        <!-- center line -->
+        <line x1="500" y1="0" x2="500" y2="58" stroke="rgba(20,20,19,.18)" stroke-width="2"/>
+        <!-- right line -->
+        <line x1="833" y1="0" x2="500" y2="58" stroke="rgba(20,20,19,.18)" stroke-width="2"/>
+        <!-- arrowhead -->
+        <polygon points="494,52 506,52 500,62" fill="rgba(20,20,19,.35)"/>
+      </svg>
+    </div>
+
+    <!-- pipeline box -->
+    <div class="pipeline-box">
+      <div class="pipe-icon">⚙</div>
+      <div>
+        <h3>data_prep/assemble_golden.py</h3>
+        <p>Stdlib-only Python script. Downloads once, caches to data/cache/ on re-runs.</p>
+        <div class="steps">
+          <span class="step-chip">1 · fetch &amp; verify sequence</span>
+          <span class="step-chip">2 · stream + filter ClinVar</span>
+          <span class="step-chip">3 · stratified 80/20 split</span>
+          <span class="step-chip">4 · extract DMS from zip</span>
+          <span class="step-chip">5 · validate all positions vs P60484</span>
+          <span class="step-chip">6 · write golden/ + manifest</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- diverge SVG -->
+    <div class="flow-diverge">
+      <svg viewBox="0 0 1000 60" preserveAspectRatio="none">
+        <line x1="500" y1="0"  x2="83"  y2="58" stroke="rgba(20,20,19,.18)" stroke-width="2"/>
+        <line x1="500" y1="0"  x2="300" y2="58" stroke="rgba(20,20,19,.18)" stroke-width="2"/>
+        <line x1="500" y1="0"  x2="500" y2="58" stroke="rgba(20,20,19,.18)" stroke-width="2"/>
+        <line x1="500" y1="0"  x2="700" y2="58" stroke="rgba(20,20,19,.18)" stroke-width="2"/>
+        <line x1="500" y1="0"  x2="917" y2="58" stroke="rgba(20,20,19,.18)" stroke-width="2"/>
+        <polygon points="77,52  89,52  83,62"  fill="rgba(20,20,19,.35)"/>
+        <polygon points="294,52 306,52 300,62" fill="rgba(20,20,19,.35)"/>
+        <polygon points="494,52 506,52 500,62" fill="rgba(20,20,19,.35)"/>
+        <polygon points="694,52 706,52 700,62" fill="rgba(20,20,19,.35)"/>
+        <polygon points="911,52 923,52 917,62" fill="rgba(20,20,19,.35)"/>
+      </svg>
+    </div>
+
+    <!-- output files -->
+    <div class="output-grid">
+      <div class="file-card" style="--card-accent:#4a7fa5">
+        <div class="file-name">pten_sequence.json</div>
+        <div class="file-desc">P60484 canonical sequence reference</div>
+        <div class="file-meta">
+          <b>403 aa</b> · SHA-256 locked<br>
+          Validates every ClinVar + DMS position
+        </div>
+      </div>
+      <div class="file-card" style="--card-accent:#c6613f">
+        <div class="file-name">clinvar_pten_tier1.csv</div>
+        <div class="file-desc">All filtered ClinVar variants — both splits combined</div>
+        <div class="file-meta">
+          <b>242 rows</b> · GRCh38 · ≥1★<br>
+          235 P/LP · 7 B/LB
+        </div>
+      </div>
+      <div class="file-card" style="--card-accent:#c6613f">
+        <div class="file-name">clinvar_pten_train.csv</div>
+        <div class="file-desc">80% train split — for score distribution profiling</div>
+        <div class="file-meta">
+          <b>194 rows</b> · seed 42<br>
+          188 P/LP · 6 B/LB
+        </div>
+      </div>
+      <div class="file-card" style="--card-accent:#e0c96e; border-color: #e0c96e55;">
+        <div class="file-name">clinvar_pten_test.csv</div>
+        <div class="file-desc">20% test split — locked until Step 5</div>
+        <div class="file-meta">
+          <b>48 rows</b> · seed 42<br>
+          47 P/LP · 1 B/LB
+        </div>
+        <div class="sealed-badge">&#128274; sealed · do not score before Step 5</div>
+      </div>
+      <div class="file-card" style="--card-accent:#788c5d">
+        <div class="file-name">proteingym_matreyek2021.csv</div>
+        <div class="file-desc">VAMP-seq protein abundance — primary DMS signal</div>
+        <div class="file-meta">
+          <b>5,083 variants</b> · positions 1–403<br>
+          Score range: −0.28 → +1.67
+        </div>
+      </div>
+      <div class="file-card" style="--card-accent:#7a5c88">
+        <div class="file-name">proteingym_mighell2018.csv</div>
+        <div class="file-desc">Lipid-phosphatase activity — secondary DMS signal</div>
+        <div class="file-meta">
+          <b>7,260 variants</b> · positions 1–403<br>
+          Score range: −5.76 → +2.82
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── R130Q SPOTLIGHT ── -->
+  <p class="section-label">Spot-check — R130Q (known pathogenic hotspot)</p>
+  <div class="spotlight" style="margin-bottom:3.5rem">
+    <div>
+      <div class="sp-label">Matreyek 2021 — protein abundance</div>
+      <div class="sp-val sp-accent-pos">+1.42</div>
+      <div class="sp-desc">Protein folds correctly and is stable. R130Q doesn't break the structure.</div>
+    </div>
+    <div class="sp-divider"></div>
+    <div>
+      <div class="sp-label">Mighell 2018 — phosphatase activity</div>
+      <div class="sp-val sp-accent-neg">−2.04</div>
+      <div class="sp-desc">Enzyme activity abolished. R130Q sits in the catalytic pocket and kills function without destabilising the protein.</div>
+    </div>
+    <div class="sp-divider"></div>
+    <div>
+      <div class="sp-label">What this means for Step 5</div>
+      <div class="sp-val" style="font-size:1.1rem;color:rgba(250,249,245,.8);margin-top:.2rem">Two signals,<br>one variant</div>
+      <div class="sp-desc">ESMC&rsquo;s surprise score will reveal whether it tracks abundance, activity, or something else — one of the key questions the capability probe will answer.</div>
+    </div>
+  </div>
+
+  <!-- ── DISTRIBUTIONS ── -->
+  <p class="section-label">Distributions</p>
+  <div class="dist-grid">
+
+    <!-- ClinVar class imbalance -->
+    <div class="dist-card">
+      <h4>ClinVar class distribution — ≥1★</h4>
+      <div class="stacked-bar" id="clinvar-bar">
+        <div class="bar-seg" style="flex:235;background:#c6613f" title="235 Pathogenic/Likely pathogenic">97%</div>
+        <div class="bar-seg" style="flex:7;  background:#788c5d" title="7 Benign/Likely benign">3%</div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#c6613f"></div>Pathogenic / Likely pathogenic — 235</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#788c5d"></div>Benign / Likely benign — 7</div>
+      </div>
+      <p style="font-size:.8rem;color:var(--fg-3);margin-top:.9rem;line-height:1.5">PTEN is a highly penetrant tumour suppressor — nearly every rare variant causes disease. This 97:3 imbalance means the binary AUROC metric carries very wide confidence intervals. The DMS cross-check is the primary evaluation signal.</p>
+    </div>
+
+    <!-- Train / test split -->
+    <div class="dist-card">
+      <h4>Train / test split — seed 42, stratified</h4>
+      <div class="compare-rows" style="margin-bottom:.8rem">
+        <div class="compare-row">
+          <div class="compare-label" style="font-weight:500">Train set</div>
+          <div class="compare-bar-wrap">
+            <div class="compare-bar" style="width:80%;background:#141413"></div>
+          </div>
+          <div class="compare-val">194</div>
+        </div>
+        <div class="compare-row">
+          <div class="compare-label" style="color:#7a6210">Test (sealed)</div>
+          <div class="compare-bar-wrap">
+            <div class="compare-bar" style="width:20%;background:#e0c96e"></div>
+          </div>
+          <div class="compare-val" style="color:#7a6210">48</div>
+        </div>
+      </div>
+      <!-- P/LP vs B/LB per split -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.6rem">
+        <div style="background:var(--bg-2);border-radius:.5rem;padding:.7rem .8rem">
+          <div style="font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3);font-weight:600;margin-bottom:.4rem">Train</div>
+          <div style="font-size:.82rem;color:var(--fg-2)">188 P/LP · 6 B/LB</div>
+        </div>
+        <div style="background:#fffde7;border:1px solid #e0c96e55;border-radius:.5rem;padding:.7rem .8rem">
+          <div style="font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:#7a6210;font-weight:600;margin-bottom:.4rem">Test — sealed</div>
+          <div style="font-size:.82rem;color:var(--fg-2)">47 P/LP · 1 B/LB</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DMS variant coverage -->
+    <div class="dist-card">
+      <h4>DMS variant coverage</h4>
+      <div class="compare-rows">
+        <div class="compare-row">
+          <div class="compare-label">Mighell 2018</div>
+          <div class="compare-bar-wrap">
+            <div class="compare-bar" style="width:100%;background:#7a5c88"></div>
+          </div>
+          <div class="compare-val">7,260</div>
+        </div>
+        <div class="compare-row">
+          <div class="compare-label">Matreyek 2021</div>
+          <div class="compare-bar-wrap">
+            <div class="compare-bar" style="width:70%;background:#788c5d"></div>
+          </div>
+          <div class="compare-val">5,083</div>
+        </div>
+        <div class="compare-row">
+          <div class="compare-label" style="color:var(--fg-3)">Max possible</div>
+          <div class="compare-bar-wrap">
+            <div class="compare-bar" style="width:100%;background:var(--bg-3)"></div>
+          </div>
+          <div class="compare-val" style="color:var(--fg-3)">7,657</div>
+        </div>
+      </div>
+      <p style="font-size:.78rem;color:var(--fg-3);margin-top:.9rem;line-height:1.5">Max possible = 403 positions × 19 substitutions. Mighell covers 95% of the theoretical space; Matreyek covers 66% (fewer stop-adjacent positions tested).</p>
+    </div>
+
+    <!-- Review star breakdown -->
+    <div class="dist-card">
+      <h4>ClinVar review confidence — star breakdown</h4>
+      <div class="compare-rows" style="margin-bottom:.6rem">
+        <div class="compare-row">
+          <div class="compare-label">≥1★ total</div>
+          <div class="compare-bar-wrap">
+            <div class="compare-bar" style="width:100%;background:#c6613f"></div>
+          </div>
+          <div class="compare-val">242</div>
+        </div>
+        <div class="compare-row">
+          <div class="compare-label">≥2★ subset</div>
+          <div class="compare-bar-wrap">
+            <div class="compare-bar" style="width:69%;background:#4a7fa5"></div>
+          </div>
+          <div class="compare-val">167</div>
+        </div>
+      </div>
+      <div style="font-size:.78rem;color:var(--fg-3);line-height:1.6">
+        ≥2★ = "criteria provided, multiple submitters, no conflicts" or higher — the higher-confidence cut. 69% of the set qualifies. Step 5 will report both numbers separately.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── KEY TAKEAWAY ── -->
+  <div class="takeaway">
+    <p><b>The key architectural consequence of this data:</b> with only 7 benign ClinVar variants (and 1 in the sealed test set), the binary classification AUROC is nearly uninterpretable on its own. The <b>ProteinGym DMS cross-check — 12,343 variants with continuous scores — is the primary evaluation signal</b> for Step 5. The ClinVar AUROC remains as a secondary check, reported alongside its bootstrap confidence interval. This is locked in ADR 0004.</p>
+  </div>
+
+  <footer>
+    Variant Explorer · golden-map.html · v1.0 · 2026-06-03 · data assembled by data_prep/assemble_golden.py
+  </footer>
+
+</div>
+</body>
+</html>

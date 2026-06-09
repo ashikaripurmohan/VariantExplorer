@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Variant Explorer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2210 8 84 84%22><text x=%2250%22 y=%22.92em%22 font-size=%22100%22 text-anchor=%22middle%22>🧭</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..900;1,8..60,300..900&family=Geist:wght@300..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Ivory design-system tokens ──────────────────────────────────────── */
+    :root {
+      --bg:           #faf9f5;
+      --bg-2:         #f0eee6;
+      --bg-3:         #e8e6dc;
+      --surface:      #ffffff;
+      --fg:           #141413;
+      --fg-2:         #3d3d3a;
+      --fg-3:         #5e5d59;
+      --border:       rgba(20,20,19,.10);
+      --border-hover: rgba(20,20,19,.20);
+      --accent:       #c6613f;
+      --clay:         #d97757;
+      --olive:        #788c5d;
+      --slate-dark:   #141413;
+      --slate-medium: #3d3d3a;
+      --font-serif:   'Source Serif 4', Georgia, serif;
+      --font-sans:    'Geist', system-ui, Arial, sans-serif;
+      --font-mono:    'JetBrains Mono', monospace;
+      --radius-s:     0.25rem;
+      --radius-m:     0.5rem;
+      --radius-l:     1rem;
+      --radius-round: 100vw;
+      --ease-out:     cubic-bezier(0.22,1,0.36,1);
+      --dur-fast:     150ms;
+      --dur-base:     280ms;
+    }
+    [data-theme="slate"] {
+      --bg: #141413; --bg-2: #1f1f1d; --bg-3: #2a2a28;
+      --surface: #242422; --fg: #faf9f5; --fg-2: #d4d2ca;
+      --fg-3: #a09e95; --border: rgba(250,249,245,.10);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-serif);
+      min-height: 100vh;
+      line-height: 1.65;
+    }
+
+    /* ── Layout ─────────────────────────────────────────────────────────── */
+    .site-header {
+      background: var(--slate-dark);
+      color: #faf9f5;
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .site-header h1 {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      color: #faf9f5;
+    }
+    .site-header .subtitle {
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      color: rgba(250,249,245,.5);
+      font-weight: 400;
+    }
+    .site-header .pten-badge {
+      margin-left: auto;
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: rgba(198,97,63,.2);
+      color: #e8896a;
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--radius-round);
+      border: 1px solid rgba(198,97,63,.35);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 0;
+      min-height: calc(100vh - 60px);
+    }
+
+    /* ── Left panel ──────────────────────────────────────────────────────── */
+    .left-panel {
+      border-right: 1px solid var(--border);
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      background: var(--bg);
+    }
+
+    .input-section { display: flex; flex-direction: column; gap: 0.75rem; }
+    .section-label {
+      font-family: var(--font-sans);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--fg-3);
+    }
+    .variant-form { display: flex; gap: 0.5rem; }
+    .variant-input {
+      flex: 1;
+      height: 2.75rem;
+      padding: 0 1rem;
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 500;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-m);
+      color: var(--fg);
+      outline: none;
+      transition: border-color var(--dur-fast) var(--ease-out);
+    }
+    .variant-input::placeholder { color: var(--fg-3); font-weight: 400; font-size: 0.9rem; }
+    .variant-input:focus { border-color: var(--slate-medium); }
+    .variant-input:disabled { opacity: 0.5; cursor: not-allowed; }
+    .run-btn {
+      height: 2.75rem;
+      padding: 0 1.25rem;
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      background: var(--slate-dark);
+      color: #faf9f5;
+      border: none;
+      border-radius: var(--radius-round);
+      cursor: pointer;
+      letter-spacing: .02em;
+      transition: opacity var(--dur-fast);
+      white-space: nowrap;
+    }
+    .run-btn:hover { opacity: 0.85; }
+    .run-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .example-chips { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-round);
+      background: var(--surface);
+      color: var(--fg-2);
+      cursor: pointer;
+      transition: border-color var(--dur-fast), color var(--dur-fast);
+    }
+    .chip:hover { border-color: var(--border-hover); color: var(--fg); }
+
+    /* ── Pipeline steps ─────────────────────────────────────────────────── */
+    .pipeline-section { display: flex; flex-direction: column; gap: 0.5rem; }
+    .step-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-m);
+      border: 1px solid transparent;
+      transition: background var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
+    }
+    .step-row.idle     { background: transparent; color: var(--fg-3); }
+    .step-row.running  { background: var(--bg-2); border-color: var(--border); }
+    .step-row.done     { background: var(--surface); border-color: var(--border); }
+    .step-row.error    { background: #fff5f3; border-color: rgba(198,97,63,.35); }
+
+    .step-icon {
+      width: 1.5rem;
+      height: 1.5rem;
+      min-width: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0.05rem;
+    }
+    .step-icon svg { width: 1.125rem; height: 1.125rem; }
+    .step-icon .spinner {
+      width: 1rem; height: 1rem;
+      border: 1.5px solid var(--border);
+      border-top-color: var(--fg-2);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .step-body { flex: 1; min-width: 0; }
+    .step-name {
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: inherit;
+    }
+    .step-detail {
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      color: var(--fg-3);
+      margin-top: 0.125rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .step-row.error .step-detail { color: #b84c2a; }
+    .step-row.done .step-name { color: var(--fg); }
+    .step-row.idle .step-name { color: var(--fg-3); }
+
+    /* ── Right panel ─────────────────────────────────────────────────────── */
+    .right-panel {
+      padding: 2rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 300px;
+      text-align: center;
+      gap: 1rem;
+    }
+    .empty-state .icon-wrap {
+      width: 3.5rem; height: 3.5rem;
+      background: var(--bg-2);
+      border-radius: var(--radius-l);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .empty-state .icon-wrap svg { width: 1.75rem; height: 1.75rem; color: var(--fg-3); }
+    .empty-state p {
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      color: var(--fg-3);
+      max-width: 260px;
+      line-height: 1.5;
+    }
+
+    /* ── Result card ─────────────────────────────────────────────────────── */
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-l);
+      overflow: hidden;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+
+    .card-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .card-header .variant-name {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--fg);
+    }
+    .direction-badge {
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--radius-round);
+      letter-spacing: .03em;
+      text-transform: uppercase;
+    }
+    .direction-badge.pathogenic { background: #fde8e2; color: #8b2a0a; }
+    .direction-badge.benign     { background: #e6f0e6; color: #1a5c1a; }
+    .direction-badge.uncertain  { background: #fff3e0; color: #8b5500; }
+    .confidence-chip {
+      font-family: var(--font-sans);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      color: var(--fg-3);
+      padding: 0.2rem 0.5rem;
+      background: var(--bg-2);
+      border-radius: var(--radius-round);
+      margin-left: auto;
+    }
+
+    .card-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+
+    .score-row {
+      display: flex;
+      gap: 1.5rem;
+      padding: 0.875rem 1rem;
+      background: var(--bg-2);
+      border-radius: var(--radius-m);
+    }
+    .score-item { display: flex; flex-direction: column; gap: 0.125rem; }
+    .score-label {
+      font-family: var(--font-sans);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--fg-3);
+    }
+    .score-value {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--fg);
+    }
+
+    .interpretation-text {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      color: var(--fg);
+      line-height: 1.7;
+    }
+    .mechanistic-claim {
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      color: var(--fg-2);
+      padding: 0.75rem 1rem;
+      border-left: 2px solid var(--accent);
+      background: var(--bg-2);
+      border-radius: 0 var(--radius-m) var(--radius-m) 0;
+    }
+
+    .cited-claims-section { display: flex; flex-direction: column; gap: 0.5rem; }
+    .cited-claim {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+      padding: 0.625rem 0.875rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-m);
+    }
+    .pmid-badge {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      background: var(--bg-3);
+      color: var(--fg-3);
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--radius-s);
+      white-space: nowrap;
+      margin-top: 0.1rem;
+    }
+    .cited-claim-text {
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      color: var(--fg-2);
+      line-height: 1.5;
+    }
+
+    .model-note {
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      color: var(--fg-3);
+      font-style: italic;
+      padding: 0.5rem 0.75rem;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-m);
+    }
+
+    /* ── Validation failures ─────────────────────────────────────────────── */
+    .validation-warn {
+      background: #fff8e6;
+      border: 1px solid rgba(184,133,0,.25);
+      border-radius: var(--radius-m);
+      padding: 0.75rem 1rem;
+      display: none;
+    }
+    .validation-warn.visible { display: block; }
+    .validation-warn .warn-title {
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #7a5500;
+      margin-bottom: 0.375rem;
+    }
+    .validation-warn ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .validation-warn li {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #7a5500;
+    }
+
+    /* ── Human gate ──────────────────────────────────────────────────────── */
+    .gate-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-l);
+      padding: 1.25rem 1.5rem;
+      display: none;
+    }
+    .gate-section.visible { display: flex; flex-direction: column; gap: 0.875rem; }
+    .gate-title {
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--fg);
+    }
+    .gate-subtitle {
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      color: var(--fg-3);
+      line-height: 1.5;
+    }
+    .gate-buttons { display: flex; gap: 0.75rem; }
+    .gate-btn {
+      height: 2.5rem;
+      padding: 0 1.25rem;
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      border-radius: var(--radius-round);
+      cursor: pointer;
+      border: none;
+      letter-spacing: .02em;
+      transition: opacity var(--dur-fast);
+    }
+    .gate-btn:hover { opacity: 0.85; }
+    .gate-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .gate-btn.approve { background: var(--slate-dark); color: #faf9f5; }
+    .gate-btn.reject  { background: transparent; border: 1.5px solid var(--border); color: var(--fg-2); }
+
+    /* ── Ledger confirmation ─────────────────────────────────────────────── */
+    .ledger-confirm {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-l);
+      padding: 1.25rem 1.5rem;
+      display: none;
+      gap: 0.5rem;
+      flex-direction: column;
+    }
+    .ledger-confirm.visible { display: flex; }
+    .ledger-confirm .confirm-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .state-badge {
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--radius-round);
+      letter-spacing: .04em;
+    }
+    .state-badge.approved { background: #e6f0e6; color: #1a5c1a; }
+    .state-badge.rejected { background: #fde8e2; color: #8b2a0a; }
+    .ledger-id-text {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--fg-3);
+    }
+
+    /* ── Retrieved papers ────────────────────────────────────────────────── */
+    .papers-section { display: flex; flex-direction: column; gap: 0.375rem; }
+    .paper-row {
+      display: flex;
+      gap: 0.75rem;
+      align-items: baseline;
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      color: var(--fg-3);
+      padding: 0.25rem 0;
+    }
+    .paper-row .paper-pmid {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--fg-3);
+      white-space: nowrap;
+    }
+    .paper-row .paper-title {
+      color: var(--fg-2);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ── Error state ─────────────────────────────────────────────────────── */
+    .error-card {
+      background: #fff5f3;
+      border: 1px solid rgba(198,97,63,.3);
+      border-radius: var(--radius-l);
+      padding: 1.25rem 1.5rem;
+      display: none;
+    }
+    .error-card.visible { display: block; }
+    .error-title {
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #8b2a0a;
+      margin-bottom: 0.375rem;
+    }
+    .error-msg { font-family: var(--font-mono); font-size: 0.8rem; color: #b84c2a; }
+
+    /* ── Responsive ──────────────────────────────────────────────────────── */
+    @media (max-width: 860px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .left-panel { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <h1>Variant Explorer</h1>
+  <span class="subtitle">PTEN missense interpretation</span>
+  <span class="pten-badge">P60484 · 403 aa</span>
+</header>
+
+<div class="main-grid">
+
+  <!-- ── Left: Input + Pipeline progress ──────────────────────────────── -->
+  <aside class="left-panel">
+
+    <div class="input-section">
+      <span class="section-label">Variant</span>
+      <form class="variant-form" id="variantForm" autocomplete="off">
+        <input
+          class="variant-input"
+          id="variantInput"
+          type="text"
+          placeholder="e.g. R130Q"
+          maxlength="12"
+          spellcheck="false"
+        />
+        <button class="run-btn" id="runBtn" type="submit">Run</button>
+      </form>
+      <div class="example-chips">
+        <span class="chip" data-variant="R130Q">R130Q</span>
+        <span class="chip" data-variant="H123D">H123D</span>
+        <span class="chip" data-variant="S360G">S360G</span>
+        <span class="chip" data-variant="A79T">A79T</span>
+        <span class="chip" data-variant="C211W">C211W</span>
+      </div>
+    </div>
+
+    <div class="pipeline-section">
+      <span class="section-label">Pipeline</span>
+      <div class="step-row idle" id="step-parse">
+        <div class="step-icon" id="icon-parse">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12h.01M15 12h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></svg>
+        </div>
+        <div class="step-body">
+          <div class="step-name">Parse</div>
+          <div class="step-detail" id="detail-parse">Validate variant format and PTEN sequence</div>
+        </div>
+      </div>
+      <div class="step-row idle" id="step-score">
+        <div class="step-icon" id="icon-score">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3v18h18M7 16l4-4 4 4 4-4"/></svg>
+        </div>
+        <div class="step-body">
+          <div class="step-name">Score</div>
+          <div class="step-detail" id="detail-score">ESMC pseudo-log-likelihood ratio</div>
+        </div>
+      </div>
+      <div class="step-row idle" id="step-retrieve">
+        <div class="step-icon" id="icon-retrieve">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/></svg>
+        </div>
+        <div class="step-body">
+          <div class="step-name">Retrieve</div>
+          <div class="step-detail" id="detail-retrieve">BM25 literature retrieval</div>
+        </div>
+      </div>
+      <div class="step-row idle" id="step-interpret">
+        <div class="step-icon" id="icon-interpret">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09z"/><path d="M18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.455 2.456L21.75 6l-1.036.259a3.375 3.375 0 0 0-2.455 2.456z"/></svg>
+        </div>
+        <div class="step-body">
+          <div class="step-name">Interpret</div>
+          <div class="step-detail" id="detail-interpret">LLM cited read-out</div>
+        </div>
+      </div>
+      <div class="step-row idle" id="step-validate">
+        <div class="step-icon" id="icon-validate">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+        </div>
+        <div class="step-body">
+          <div class="step-name">Validate</div>
+          <div class="step-detail" id="detail-validate">Deterministic checks V1–V6</div>
+        </div>
+      </div>
+      <div class="step-row idle" id="step-ledger">
+        <div class="step-icon" id="icon-ledger">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/><path d="M9 13.5h6M9 10.5h6M9 7.5h3"/></svg>
+        </div>
+        <div class="step-body">
+          <div class="step-name">Ledger</div>
+          <div class="step-detail" id="detail-ledger">Stamp provenance record</div>
+        </div>
+      </div>
+      <div class="step-row idle" id="step-gate">
+        <div class="step-icon" id="icon-gate">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 0 1 21.75 8.25z"/></svg>
+        </div>
+        <div class="step-body">
+          <div class="step-name">Gate</div>
+          <div class="step-detail" id="detail-gate">Human approval required</div>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ── Right: Results ───────────────────────────────────────────────── -->
+  <main class="right-panel" id="rightPanel">
+
+    <div class="empty-state" id="emptyState">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9.75 3.104v5.714a2.25 2.25 0 0 1-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 0 1 4.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0 1 12 15a9.065 9.065 0 0 1-6.23-.693L4.2 15.3m15.6 0-1.57 4.15M4.2 15.3l1.57 4.15m0 0 .397.097A9.04 9.04 0 0 0 12 20.25a9.04 9.04 0 0 0 5.833-.703l.397-.097"/></svg>
+      </div>
+      <p>Enter a PTEN missense variant and press Run to start the pipeline.</p>
+    </div>
+
+    <div class="error-card" id="errorCard">
+      <div class="error-title">Pipeline error</div>
+      <div class="error-msg" id="errorMsg"></div>
+    </div>
+
+    <div class="result-card" id="resultCard">
+      <div class="card-header">
+        <span class="variant-name" id="resultVariant"></span>
+        <span class="direction-badge" id="directionBadge"></span>
+        <span class="confidence-chip" id="confidenceChip"></span>
+      </div>
+      <div class="card-body">
+        <div class="score-row" id="scoreRow">
+          <div class="score-item">
+            <span class="score-label">ESMC LLR</span>
+            <span class="score-value" id="scoreValue"></span>
+          </div>
+          <div class="score-item">
+            <span class="score-label">Percentile</span>
+            <span class="score-value" id="percentileValue"></span>
+          </div>
+          <div class="score-item">
+            <span class="score-label">Domain</span>
+            <span class="score-value" id="domainValue" style="font-family:var(--font-sans);font-size:0.875rem;"></span>
+          </div>
+        </div>
+
+        <div class="interpretation-text" id="interpretationText"></div>
+
+        <div class="mechanistic-claim" id="mechanisticClaim" style="display:none;"></div>
+
+        <div class="cited-claims-section" id="citedClaims"></div>
+
+        <div class="model-note" id="modelNote" style="display:none;"></div>
+
+        <div class="papers-section" id="papersSection" style="display:none;"></div>
+
+        <div class="validation-warn" id="validationWarn">
+          <div class="warn-title">Validation warnings</div>
+          <ul id="validationFailures"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="gate-section" id="gateSection">
+      <div class="gate-title">Human review required</div>
+      <div class="gate-subtitle">
+        Review the interpretation above. Approve to stamp this record as accepted,
+        or reject to mark it as declined. Either action is recorded in the behavior
+        ledger and cannot be undone.
+      </div>
+      <div class="gate-buttons">
+        <button class="gate-btn approve" id="approveBtn">Approve</button>
+        <button class="gate-btn reject" id="rejectBtn">Reject</button>
+      </div>
+    </div>
+
+    <div class="ledger-confirm" id="ledgerConfirm">
+      <div class="confirm-row">
+        <span class="state-badge" id="stateBadge"></span>
+        <span class="ledger-id-text" id="ledgerIdText"></span>
+      </div>
+      <div style="font-family:var(--font-sans);font-size:0.8rem;color:var(--fg-3);">
+        Record stamped in the behavior ledger. State is final.
+      </div>
+    </div>
+
+  </main>
+
+</div>
+
+<script>
+  const form       = document.getElementById('variantForm');
+  const input      = document.getElementById('variantInput');
+  const runBtn     = document.getElementById('runBtn');
+  const emptyState = document.getElementById('emptyState');
+  const errorCard  = document.getElementById('errorCard');
+  const errorMsg   = document.getElementById('errorMsg');
+  const resultCard = document.getElementById('resultCard');
+  const gateSection = document.getElementById('gateSection');
+  const ledgerConfirm = document.getElementById('ledgerConfirm');
+
+  let currentLedgerId = null;
+  let activeSource = null;
+
+  // ── Step icon helpers ─────────────────────────────────────────────────────
+
+  const ICONS = {
+    idle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="18" height="18"><circle cx="12" cy="12" r="9"/></svg>`,
+    running: `<div class="spinner"></div>`,
+    done: `<svg viewBox="0 0 24 24" fill="none" stroke="#3a7a3a" stroke-width="2" width="18" height="18"><path d="M4.5 12.75l6 6 9-13.5"/></svg>`,
+    error: `<svg viewBox="0 0 24 24" fill="none" stroke="#b84c2a" stroke-width="2" width="18" height="18"><path d="M12 9v4M12 17h.01M12 3a9 9 0 1 0 0 18A9 9 0 0 0 12 3z"/></svg>`,
+  };
+
+  function setStepState(stepId, state, detail) {
+    const row  = document.getElementById('step-' + stepId);
+    const icon = document.getElementById('icon-' + stepId);
+    const det  = document.getElementById('detail-' + stepId);
+    row.className = 'step-row ' + state;
+    icon.innerHTML = ICONS[state] || ICONS.idle;
+    if (detail !== undefined) det.textContent = detail;
+  }
+
+  function resetAll() {
+    ['parse','score','retrieve','interpret','validate','ledger','gate'].forEach(s => {
+      setStepState(s, 'idle');
+    });
+    document.getElementById('detail-parse').textContent     = 'Validate variant format and PTEN sequence';
+    document.getElementById('detail-score').textContent     = 'ESMC pseudo-log-likelihood ratio';
+    document.getElementById('detail-retrieve').textContent  = 'BM25 literature retrieval';
+    document.getElementById('detail-interpret').textContent = 'LLM cited read-out';
+    document.getElementById('detail-validate').textContent  = 'Deterministic checks V1–V6';
+    document.getElementById('detail-ledger').textContent    = 'Stamp provenance record';
+    document.getElementById('detail-gate').textContent      = 'Human approval required';
+
+    emptyState.style.display = '';
+    errorCard.classList.remove('visible');
+    resultCard.classList.remove('visible');
+    gateSection.classList.remove('visible');
+    ledgerConfirm.classList.remove('visible');
+
+    document.getElementById('citedClaims').innerHTML = '';
+    document.getElementById('mechanisticClaim').style.display = 'none';
+    document.getElementById('modelNote').style.display = 'none';
+    document.getElementById('papersSection').style.display = 'none';
+    document.getElementById('validationWarn').classList.remove('visible');
+    document.getElementById('validationFailures').innerHTML = '';
+    currentLedgerId = null;
+  }
+
+  // ── SSE event handlers ────────────────────────────────────────────────────
+
+  function handleEvent(ev) {
+    const { step, status, payload } = ev;
+
+    if (step === 'parse') {
+      if (status === 'running') {
+        setStepState('parse', 'running', 'Checking format and PTEN sequence…');
+      } else if (status === 'done') {
+        setStepState('parse', 'done', `${payload.variant} · ${payload.domain.replace(/_/g,' ')} · pos ${payload.position}`);
+        // Populate score row domain now
+        document.getElementById('domainValue').textContent = payload.domain.replace(/_/g,' ');
+      } else if (status === 'error') {
+        setStepState('parse', 'error', payload.message);
+        showError(payload.message);
+      }
+    }
+
+    else if (step === 'score') {
+      if (status === 'running') {
+        const msg = payload.message || 'Fetching ESMC score…';
+        setStepState('score', 'running', msg);
+      } else if (status === 'done') {
+        const llr = payload.esmc_llr.toFixed(3);
+        const pct = payload.llr_percentile.toFixed(1);
+        setStepState('score', 'done', `LLR = ${llr}  ·  ${pct}th pct`);
+        document.getElementById('scoreValue').textContent = llr;
+        document.getElementById('percentileValue').textContent = pct + '%';
+        showResultCard();
+      } else if (status === 'error') {
+        setStepState('score', 'error', payload.message);
+        showError(payload.message);
+      }
+    }
+
+    else if (step === 'retrieve') {
+      if (status === 'running') {
+        setStepState('retrieve', 'running', 'BM25 query…');
+      } else if (status === 'done') {
+        const n = payload.count;
+        setStepState('retrieve', 'done', `${n} paper${n !== 1 ? 's' : ''} retrieved`);
+        if (payload.papers && payload.papers.length > 0) {
+          renderPapers(payload.papers);
+        }
+      }
+    }
+
+    else if (step === 'interpret') {
+      if (status === 'running') {
+        setStepState('interpret', 'running', 'Calling Claude…');
+      } else if (status === 'done') {
+        const dir = payload.narrative_direction;
+        const conf = payload.confidence_band;
+        setStepState('interpret', 'done', `${dir} · ${conf} confidence`);
+        renderInterpretation(payload);
+      } else if (status === 'error') {
+        setStepState('interpret', 'error', payload.message);
+        showError(payload.message);
+      }
+    }
+
+    else if (step === 'validate') {
+      if (status === 'running') {
+        setStepState('validate', 'running', 'Running V1–V6…');
+      } else if (status === 'done') {
+        if (payload.passed) {
+          setStepState('validate', 'done', 'All 6 checks passed');
+        } else {
+          setStepState('validate', 'done', payload.summary);
+          showValidationWarnings(payload.failures);
+        }
+      }
+    }
+
+    else if (step === 'ledger') {
+      if (status === 'running') {
+        setStepState('ledger', 'running', 'Stamping provenance…');
+      } else if (status === 'done') {
+        setStepState('ledger', 'done', payload.ledger_id.substring(0, 20) + '…');
+      } else if (status === 'error') {
+        setStepState('ledger', 'error', payload.message);
+      }
+    }
+
+    else if (step === 'gate') {
+      if (status === 'ready') {
+        currentLedgerId = payload.ledger_id;
+        setStepState('gate', 'done', 'Awaiting approval');
+        showGate();
+      }
+    }
+
+    else if (step === 'done') {
+      runBtn.disabled = false;
+      input.disabled = false;
+    }
+  }
+
+  function showError(msg) {
+    emptyState.style.display = 'none';
+    errorCard.classList.add('visible');
+    errorMsg.textContent = msg;
+    runBtn.disabled = false;
+    input.disabled = false;
+  }
+
+  function showResultCard() {
+    emptyState.style.display = 'none';
+    resultCard.classList.add('visible');
+  }
+
+  function renderInterpretation(payload) {
+    const badge = document.getElementById('directionBadge');
+    badge.textContent = payload.narrative_direction;
+    badge.className = 'direction-badge ' + payload.narrative_direction;
+
+    document.getElementById('confidenceChip').textContent = payload.confidence_band + ' confidence';
+    document.getElementById('resultVariant').textContent = input.value.toUpperCase();
+    document.getElementById('interpretationText').textContent = payload.interpretation;
+
+    if (payload.mechanistic_claim) {
+      const mc = document.getElementById('mechanisticClaim');
+      mc.textContent = payload.mechanistic_claim;
+      mc.style.display = '';
+    }
+
+    const cc = document.getElementById('citedClaims');
+    cc.innerHTML = '';
+    (payload.cited_claims || []).forEach(c => {
+      const div = document.createElement('div');
+      div.className = 'cited-claim';
+      const pmidBadge = c.pmid ? `<span class="pmid-badge">PMID:${c.pmid}</span>` : `<span class="pmid-badge">–</span>`;
+      div.innerHTML = `${pmidBadge}<span class="cited-claim-text">${esc(c.claim)}</span>`;
+      cc.appendChild(div);
+    });
+
+    if (payload.model_note) {
+      const mn = document.getElementById('modelNote');
+      mn.textContent = payload.model_note;
+      mn.style.display = '';
+    }
+  }
+
+  function renderPapers(papers) {
+    const sec = document.getElementById('papersSection');
+    sec.innerHTML = '<div class="section-label" style="margin-bottom:.375rem;">Retrieved literature</div>';
+    papers.forEach(p => {
+      const row = document.createElement('div');
+      row.className = 'paper-row';
+      row.innerHTML = `<span class="paper-pmid">PMID:${p.pmid}</span><span class="paper-title">${esc(p.title)}</span>`;
+      sec.appendChild(row);
+    });
+    sec.style.display = 'flex';
+    sec.style.flexDirection = 'column';
+  }
+
+  function showValidationWarnings(failures) {
+    const warn = document.getElementById('validationWarn');
+    const list = document.getElementById('validationFailures');
+    list.innerHTML = '';
+    failures.forEach(f => {
+      const li = document.createElement('li');
+      li.textContent = `[${f.check_id}] ${f.message}`;
+      list.appendChild(li);
+    });
+    warn.classList.add('visible');
+  }
+
+  function showGate() {
+    gateSection.classList.add('visible');
+    document.getElementById('approveBtn').disabled = false;
+    document.getElementById('rejectBtn').disabled  = false;
+  }
+
+  function esc(s) {
+    return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── Form submission ───────────────────────────────────────────────────────
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const variant = input.value.trim();
+    if (!variant) return;
+
+    if (activeSource) { activeSource.close(); activeSource = null; }
+
+    resetAll();
+    runBtn.disabled = true;
+    input.disabled = true;
+
+    // Use fetch + ReadableStream for SSE instead of EventSource
+    // (EventSource doesn't support POST)
+    fetch('/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ variant }),
+    }).then(resp => {
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+
+      function pump() {
+        return reader.read().then(({ value, done }) => {
+          if (done) {
+            runBtn.disabled = false;
+            input.disabled = false;
+            return;
+          }
+          buf += decoder.decode(value, { stream: true });
+          const lines = buf.split('\n');
+          buf = lines.pop(); // keep partial line
+          lines.forEach(line => {
+            if (line.startsWith('data: ')) {
+              try {
+                const ev = JSON.parse(line.slice(6));
+                handleEvent(ev);
+              } catch(_) {}
+            }
+          });
+          return pump();
+        });
+      }
+      return pump();
+    }).catch(err => {
+      showError('Network error: ' + err.message);
+    });
+  });
+
+  // ── Example chips ─────────────────────────────────────────────────────────
+
+  document.querySelectorAll('.chip[data-variant]').forEach(chip => {
+    chip.addEventListener('click', () => {
+      input.value = chip.dataset.variant;
+      input.focus();
+    });
+  });
+
+  // ── Gate buttons ──────────────────────────────────────────────────────────
+
+  document.getElementById('approveBtn').addEventListener('click', () => submitGate('approve'));
+  document.getElementById('rejectBtn').addEventListener('click', () => submitGate('reject'));
+
+  function submitGate(action) {
+    if (!currentLedgerId) return;
+    document.getElementById('approveBtn').disabled = true;
+    document.getElementById('rejectBtn').disabled  = true;
+
+    fetch('/gate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ledger_id: currentLedgerId, action }),
+    }).then(r => r.json()).then(data => {
+      gateSection.classList.remove('visible');
+      const confirm = document.getElementById('ledgerConfirm');
+      const badge = document.getElementById('stateBadge');
+      badge.textContent = data.new_state.toUpperCase();
+      badge.className = 'state-badge ' + data.new_state;
+      document.getElementById('ledgerIdText').textContent = data.ledger_id;
+      confirm.classList.add('visible');
+      setStepState('gate', 'done', data.new_state);
+    }).catch(err => {
+      showError('Gate error: ' + err.message);
+    });
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,61 @@
+{
+  "assembled": "2026-06-03T21:03:25+00:00",
+  "split_seed": 42,
+  "test_frac": 0.2,
+  "sealed_test_commitment": "Test set must not be scored by ESMC until Step 5 (ADR 0004)",
+  "uniprot": {
+    "accession": "P60484",
+    "length": 403,
+    "checksum_sha256": "2675a6cc946076d70342977845afe793269c5987a998382100bede64d1e61b42"
+  },
+  "clinvar": {
+    "source_url": "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/variant_summary.txt.gz",
+    "assembly": "GRCh38",
+    "filters": {
+      "gene": "PTEN",
+      "type": "single nucleotide variant",
+      "min_stars": 1,
+      "exclude": [
+        "conflicting",
+        "VUS",
+        "seq_mismatch"
+      ]
+    },
+    "counts_1star_plus": {
+      "total": 242,
+      "pathogenic": 235,
+      "benign": 7
+    },
+    "counts_2star_plus": {
+      "total": 167,
+      "pathogenic": 161,
+      "benign": 6
+    },
+    "train": {
+      "total": 194,
+      "pathogenic": 188,
+      "benign": 6
+    },
+    "test": {
+      "total": 48,
+      "pathogenic": 47,
+      "benign": 1
+    }
+  },
+  "proteingym": {
+    "matreyek2021": {
+      "assay_id": "PTEN_HUMAN_Matreyek_2021",
+      "measurement": "VAMP-seq protein abundance (primary)",
+      "variants": 5083,
+      "score_min": -0.2777,
+      "score_max": 1.6653
+    },
+    "mighell2018": {
+      "assay_id": "PTEN_HUMAN_Mighell_2018",
+      "measurement": "lipid-phosphatase activity (secondary)",
+      "variants": 7260,
+      "score_min": -5.7548,
+      "score_max": 2.8179
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "clinvar_direction_errors": {
+    "pathogenic_but_high_llr_count": 0,
+    "pathogenic_but_high_llr_examples": [],
+    "benign_but_low_llr_count": 7,
+    "benign_but_low_llr_examples": [
+      "S360G",
+      "S229T",
+      "Q298E",
+      "P354S",
+      "A79T",
+      "P354Q",
+      "S294R"
+    ]
+  },
+  "domain_breakdown": {
+    "C-tail (352-403)": {
+      "n": 3,
+      "mean_llr": -5.5489
+    },
+    "C2 (186-351)": {
+      "n": 38,
+      "mean_llr": -8.7831
+    },
+    "Phosphatase (15-185)": {
+      "n": 189,
+      "mean_llr": -10.0991
+    },
+    "PBD (1-14)": {
+      "n": 12,
+      "mean_llr": -9.8801
+    }
+  },
+  "llr_distribution_matreyek": {
+    "n": 5083,
+    "min": -22.0205,
+    "p5": -16.2556,
+    "p25": -13.0186,
+    "median": -10.1438,
+    "p75": -7.2715,
+    "p95": -2.6989,
+    "max": 6.5528
+  },
+  "extreme_outliers_abs_llr_gt3": {
+    "count": 4811,
+    "examples": [
+      {
+        "variant": "F273E",
+        "esmc_llr": -22.020525,
+        "dms_score": 0.35277991459239
+      },
+      {
+        "variant": "D107W",
+        "esmc_llr": -21.651981,
+        "dms_score": 0.1595490536124439
+      },
+      {
+        "variant": "D107P",
+        "esmc_llr": -21.472958,
+        "dms_score": 0.100670130983438
+      },
+      {
+        "variant": "S385Q",
+        "esmc_llr": -20.58498,
+        "dms_score": 0.5211661935909729
+      },
+      {
+        "variant": "S385H",
+        "esmc_llr": -20.444778,
+        "dms_score": 0.47552318988502
+      },
+      {
+        "variant": "F195E",
+        "esmc_llr": -20.428316,
+        "dms_score": -0.0270324951070926
+      },
+      {
+        "variant": "D22W",
+        "esmc_llr": -20.291441,
+        "dms_score": 0.8393727992290559
+      },
+      {
+        "variant": "F273K",
+        "esmc_llr": -20.218203,
+        "dms_score": 0.6171195626343511
+      },
+      {
+        "variant": "I122W",
+        "esmc_llr": -20.062088,
+        "dms_score": 0.0879205485893131
+      },
+      {
+        "variant": "N49W",
+        "esmc_llr": -19.986992,
+        "dms_score": 0.770860547467539
+      }
+    ]
+  }
+}

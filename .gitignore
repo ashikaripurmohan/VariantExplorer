@@ -1,0 +1,27 @@
+# Secrets
+.env
+.env.local
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+.claude/
+
+# Caches / generated data (keep these out of git unless intentionally versioned)
+.cache/
+*.log
+
+# Runtime data — excluded (user-specific, regeneratable, or large)
+# data/step5/ IS committed: pre-scored ESMC LLRs for all 12,343 PTEN variants (~564 KB)
+data/cache/
+data/ledger/
+data/rag/
+data/step6/
+data/step7/

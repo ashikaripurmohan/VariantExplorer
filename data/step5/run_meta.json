@@ -1,0 +1,19 @@
+{
+  "step": 5,
+  "timestamp": "2026-06-03T21:27:48+00:00",
+  "model": "esmc-6b-2024-12",
+  "api_base": "https://biohub.ai",
+  "scoring_method": "single-pass-pseudo-log-likelihood",
+  "scoring_note": "Single forward pass on the full unmasked sequence. LLR = log_softmax(logits)[mut_tok] \u2212 log_softmax(logits)[wt_tok] at each position. This is a pseudo-log-likelihood approximation to masked-marginal LLR. True masked marginals require 1 forward pass per position (403 credits, 4+ days on the free 100-credit/day tier); deferred to a future accuracy-improvement step.",
+  "sequence_accession": "P60484",
+  "sequence_length": 403,
+  "sequence_checksum_sha256": "2675a6cc946076d70342977845afe793269c5987a998382100bede64d1e61b42",
+  "api_credits_used": 1,
+  "elapsed_seconds": 0.98,
+  "counts": {
+    "clinvar_train": 194,
+    "clinvar_test": 48,
+    "matreyek": 5083,
+    "mighell": 7260
+  }
+}

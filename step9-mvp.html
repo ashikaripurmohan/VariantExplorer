@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step 9 — Thin-loop MVP · Variant Explorer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2210 8 84 84%22><text x=%2250%22 y=%22.92em%22 font-size=%22100%22 text-anchor=%22middle%22>🖥️</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..900;1,8..60,300..900&family=Geist:wght@300..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:#faf9f5; --bg-2:#f0eee6; --bg-3:#e8e6dc;
+      --surface:#ffffff; --fg:#141413; --fg-2:#3d3d3a; --fg-3:#5e5d59;
+      --border:rgba(20,20,19,.10); --border-hover:rgba(20,20,19,.20);
+      --accent:#c6613f; --olive:#788c5d; --slate-dark:#141413;
+      --font-serif:'Source Serif 4',Georgia,serif;
+      --font-sans:'Geist',system-ui,Arial,sans-serif;
+      --font-mono:'JetBrains Mono',monospace;
+      --radius-s:.25rem; --radius-m:.5rem; --radius-l:1rem; --radius-round:100vw;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--bg);color:var(--fg);font-family:var(--font-serif);line-height:1.65;}
+
+    /* Nav */
+    nav{background:var(--slate-dark);color:#faf9f5;padding:1rem 2rem;display:flex;align-items:center;gap:1rem;}
+    nav h1{font-family:var(--font-serif);font-size:1.125rem;font-weight:600;color:#faf9f5;}
+    nav .step-tag{font-family:var(--font-sans);font-size:.75rem;font-weight:600;background:rgba(255,255,255,.1);padding:.2rem .65rem;border-radius:var(--radius-round);letter-spacing:.04em;}
+    nav .back{margin-left:auto;font-family:var(--font-sans);font-size:.8rem;color:rgba(255,255,255,.5);text-decoration:none;}
+    nav .back:hover{color:rgba(255,255,255,.85);}
+
+    .page{max-width:900px;margin:0 auto;padding:3rem 2rem;}
+
+    h2{font-size:2rem;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin-bottom:.75rem;}
+    .tagline{font-family:var(--font-sans);font-size:1rem;color:var(--fg-3);margin-bottom:2.5rem;line-height:1.55;}
+
+    /* Section headers */
+    .section{margin-top:3rem;}
+    .section-title{font-family:var(--font-sans);font-size:.6875rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3);margin-bottom:1rem;padding-bottom:.5rem;border-bottom:1px solid var(--border);}
+
+    /* Deliverables */
+    .deliverables{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.75rem;}
+    .deliv{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-l);padding:1rem 1.25rem;}
+    .deliv .name{font-family:var(--font-mono);font-size:.8125rem;font-weight:500;color:var(--fg);margin-bottom:.3rem;}
+    .deliv .desc{font-family:var(--font-sans);font-size:.8rem;color:var(--fg-3);line-height:1.5;}
+
+    /* How-to-run */
+    .run-block{background:var(--slate-dark);color:#d4d2ca;border-radius:var(--radius-l);padding:1.25rem 1.5rem;font-family:var(--font-mono);font-size:.85rem;line-height:1.8;}
+    .run-block .comment{color:#5e5d59;}
+    .run-block .cmd{color:#faf9f5;}
+
+    /* Pipeline table */
+    .pipe-table{width:100%;border-collapse:collapse;font-family:var(--font-sans);font-size:.8125rem;}
+    .pipe-table th{text-align:left;padding:.5rem .75rem;font-size:.6875rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);border-bottom:1px solid var(--border);}
+    .pipe-table td{padding:.65rem .75rem;border-bottom:1px solid var(--border);color:var(--fg-2);vertical-align:top;}
+    .pipe-table td:first-child{font-family:var(--font-mono);font-size:.8rem;color:var(--fg);}
+    .pipe-table tr:last-child td{border-bottom:none;}
+
+    /* Sample trace */
+    .trace{display:flex;flex-direction:column;gap:.375rem;}
+    .trace-row{display:flex;gap:.75rem;align-items:flex-start;padding:.625rem .875rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-m);}
+    .trace-row.error{background:#fff5f3;border-color:rgba(198,97,63,.3);}
+    .trace-step{font-family:var(--font-mono);font-size:.75rem;font-weight:600;color:var(--fg);min-width:5rem;}
+    .trace-status{font-family:var(--font-sans);font-size:.7rem;font-weight:700;padding:.15rem .5rem;border-radius:var(--radius-round);white-space:nowrap;min-width:3.5rem;text-align:center;}
+    .trace-status.done{background:#e6f0e6;color:#1a5c1a;}
+    .trace-status.running{background:var(--bg-3);color:var(--fg-3);}
+    .trace-status.ready{background:#e8f0fb;color:#1a3c7a;}
+    .trace-payload{font-family:var(--font-mono);font-size:.75rem;color:var(--fg-3);flex:1;}
+
+    /* Eval summary */
+    .eval-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.75rem;}
+    .metric-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-l);padding:1rem 1.25rem;}
+    .metric-label{font-family:var(--font-sans);font-size:.6875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);margin-bottom:.375rem;}
+    .metric-value{font-family:var(--font-mono);font-size:1.5rem;font-weight:600;color:var(--fg);}
+    .metric-note{font-family:var(--font-sans);font-size:.75rem;color:var(--fg-3);margin-top:.25rem;}
+
+    /* ADR ref */
+    .adr-ref{font-family:var(--font-sans);font-size:.8125rem;color:var(--fg-3);padding:.75rem 1rem;background:var(--bg-2);border-radius:var(--radius-m);display:flex;gap:.5rem;align-items:center;}
+    .adr-ref strong{color:var(--fg);}
+
+    /* Tags */
+    .tag{display:inline-block;font-family:var(--font-sans);font-size:.6875rem;font-weight:600;padding:.2rem .6rem;border-radius:var(--radius-round);letter-spacing:.03em;}
+    .tag.done{background:#e6f0e6;color:#1a5c1a;}
+    .tag.pending{background:#fff8e6;color:#7a5500;}
+  </style>
+</head>
+<body>
+
+<nav>
+  <h1>Variant Explorer</h1>
+  <span class="step-tag">Step 9</span>
+  <span class="step-tag">Thin-loop MVP</span>
+  <a class="back" href="execution-plan.html">← Execution plan</a>
+</nav>
+
+<div class="page">
+
+  <h2>Thin-loop MVP</h2>
+  <p class="tagline">
+    A local web UI that takes a PTEN missense variant, runs the full
+    parse → score → retrieve → interpret → validate → ledger → gate pipeline
+    in real time via Server-Sent Events, and requires a human approval before
+    stamping the record. Flask + SSE + vanilla JS — no build step.
+  </p>
+
+  <!-- ── Deliverables ──────────────────────────────────────────────────── -->
+  <div class="section">
+    <div class="section-title">Deliverables</div>
+    <div class="deliverables">
+      <div class="deliv">
+        <div class="name">explorer/pipeline.py</div>
+        <div class="desc">Framework-agnostic orchestration. Yields SSE events. Caches sequence, score lookup, and BM25 index at module level.</div>
+      </div>
+      <div class="deliv">
+        <div class="name">explorer/server.py</div>
+        <div class="desc">Flask app. GET / serves the UI. POST /run streams events. POST /gate records approve/reject.</div>
+      </div>
+      <div class="deliv">
+        <div class="name">explorer/templates/index.html</div>
+        <div class="desc">Ivory design system UI. Step progress rows, interpretation card, human gate, ledger confirmation.</div>
+      </div>
+      <div class="deliv">
+        <div class="name">tests/test_step9_pipeline.py</div>
+        <div class="desc">25 unit tests: happy path, parse errors, score lookup miss, validation failures, ledger state transitions.</div>
+      </div>
+      <div class="deliv">
+        <div class="name">docs/decisions/0008-thin-loop-mvp.md</div>
+        <div class="desc">ADR locking local web delivery, SSE streaming pattern, gate → ledger provenance flow, model choice.</div>
+      </div>
+      <div class="deliv">
+        <div class="name">requirements.txt</div>
+        <div class="desc">Two non-stdlib deps: flask ≥ 3.0, anthropic ≥ 0.40.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── How to run ────────────────────────────────────────────────────── -->
+  <div class="section">
+    <div class="section-title">How to run</div>
+    <div class="run-block">
+      <span class="comment"># Prerequisites</span><br/>
+      <span class="cmd">pip install flask anthropic</span><br/>
+      <br/>
+      <span class="comment"># Add ANTHROPIC_API_KEY to .env, then start the server</span><br/>
+      <span class="cmd">python3 -m explorer.server</span><br/>
+      <br/>
+      <span class="comment"># Open in browser</span><br/>
+      <span class="cmd">open http://localhost:5000</span><br/>
+      <br/>
+      <span class="comment"># Run tests</span><br/>
+      <span class="cmd">python3 -m unittest discover -s tests -v</span>
+    </div>
+  </div>
+
+  <!-- ── Pipeline steps ───────────────────────────────────────────────── -->
+  <div class="section">
+    <div class="section-title">Pipeline steps</div>
+    <table class="pipe-table">
+      <thead><tr><th>Step</th><th>What it does</th><th>Done payload (key fields)</th></tr></thead>
+      <tbody>
+        <tr><td>parse</td><td>Validate format (R130Q), check against PTEN P60484, extract domain + sequence context</td><td>variant, wt_aa, position, mut_aa, domain</td></tr>
+        <tr><td>score</td><td>Look up LLR from pre-computed step5 data; fall back to live ESMC if not found</td><td>esmc_llr, llr_percentile, source</td></tr>
+        <tr><td>retrieve</td><td>BM25 query over ~200-paper PubMed corpus, return top-5 hits</td><td>count, papers [{pmid, title, score}]</td></tr>
+        <tr><td>interpret</td><td>Call claude-sonnet-4-6 with InputPayload + RAG context; return cited read-out</td><td>narrative_direction, confidence_band, interpretation, cited_claims</td></tr>
+        <tr><td>validate</td><td>Run deterministic checks V1–V6 (schema, round-trip, sign, confidence, PMID, coverage)</td><td>passed, summary, failures</td></tr>
+        <tr><td>ledger</td><td>Stamp provenance record (state = draft) in append-only JSONL</td><td>ledger_id</td></tr>
+        <tr><td>gate</td><td>Emit gate_ready event with ledger_id — UI shows Approve / Reject buttons</td><td>ledger_id, validation_passed</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Sample trace ──────────────────────────────────────────────────── -->
+  <div class="section">
+    <div class="section-title">Sample trace — R130Q</div>
+    <div class="trace">
+      <div class="trace-row">
+        <span class="trace-step">parse</span>
+        <span class="trace-status done">done</span>
+        <span class="trace-payload">R130Q · phosphatase_catalytic · pos 130 · ctx "…kgRtgv…"</span>
+      </div>
+      <div class="trace-row">
+        <span class="trace-step">score</span>
+        <span class="trace-status done">done</span>
+        <span class="trace-payload">esmc_llr = −11.892 · percentile = 32.9 · source = pre-computed</span>
+      </div>
+      <div class="trace-row">
+        <span class="trace-step">retrieve</span>
+        <span class="trace-status done">done</span>
+        <span class="trace-payload">5 papers · top PMID: 10862623 (Lee et al., PTEN phosphatase activity)</span>
+      </div>
+      <div class="trace-row">
+        <span class="trace-step">interpret</span>
+        <span class="trace-status done">done</span>
+        <span class="trace-payload">pathogenic · high confidence · "R130 contacts the phosphate…"</span>
+      </div>
+      <div class="trace-row">
+        <span class="trace-step">validate</span>
+        <span class="trace-status done">done</span>
+        <span class="trace-payload">PASS (all 6 checks)</span>
+      </div>
+      <div class="trace-row">
+        <span class="trace-step">ledger</span>
+        <span class="trace-status done">done</span>
+        <span class="trace-payload">ledger_id = lg-a4f2…  state = draft</span>
+      </div>
+      <div class="trace-row">
+        <span class="trace-step">gate</span>
+        <span class="trace-status ready">ready</span>
+        <span class="trace-payload">Approve / Reject — stamped as approved → state = approved</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Eval summary ──────────────────────────────────────────────────── -->
+  <div class="section">
+    <div class="section-title">Eval summary (Steps 5 + 7)</div>
+    <div class="eval-grid">
+      <div class="metric-card">
+        <div class="metric-label">Spearman ρ (Matreyek)</div>
+        <div class="metric-value">0.396</div>
+        <div class="metric-note">n = 5,083 DMS variants</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Spearman ρ (Mighell)</div>
+        <div class="metric-value">0.417</div>
+        <div class="metric-note">n = 7,260 DMS variants</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">AUROC (train)</div>
+        <div class="metric-value">0.984</div>
+        <div class="metric-note">ClinVar binary, 194 variants</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">AUROC (test, sealed)</div>
+        <div class="metric-value">1.000</div>
+        <div class="metric-note">Statistical artifact — 47:1 imbalance</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Tier-2 judge</div>
+        <div class="metric-value pending"><span class="tag pending">pending</span></div>
+        <div class="metric-note">Requires ANTHROPIC_API_KEY in .env</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Validation pass rate</div>
+        <div class="metric-value">8 / 8</div>
+        <div class="metric-note">Harness variants (dry-run mode)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ADR ref ───────────────────────────────────────────────────────── -->
+  <div class="section">
+    <div class="adr-ref">
+      <strong>ADR 0008</strong> — docs/decisions/0008-thin-loop-mvp.md — locks local web delivery choice, SSE pattern, gate → ledger provenance flow, and model selection (claude-sonnet-4-6).
+    </div>
+  </div>
+
+  <div style="height:4rem;"></div>
+
+</div>
+
+</body>
+</html>

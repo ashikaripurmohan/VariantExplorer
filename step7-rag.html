@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step 7 — RAG + Citations · Variant Explorer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2210 8 84 84%22><text x=%2250%22 y=%22.92em%22 font-size=%22100%22 text-anchor=%22middle%22>📚</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=Geist:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Ivory design tokens ─────────────────────────────────────────── */
+    :root {
+      --bg:          #faf9f5;
+      --bg-2:        #f0eee6;
+      --bg-3:        #e8e6dc;
+      --surface:     #ffffff;
+      --fg:          #141413;
+      --fg-2:        #3d3d3a;
+      --fg-3:        #5e5d59;
+      --border:      rgba(20,20,19,0.10);
+      --border-hover:rgba(20,20,19,0.20);
+      --accent:      #c6613f;
+      --clay:        #d97757;
+      --olive:       #788c5d;
+      --font-serif:  'Source Serif 4', Georgia, serif;
+      --font-sans:   'Geist', system-ui, Arial, sans-serif;
+      --font-mono:   'JetBrains Mono', monospace;
+      --radius-small:0.25rem;
+      --radius-main: 0.5rem;
+      --radius-large:1rem;
+      --radius-round:100vw;
+      --dur-base:    280ms;
+      --ease-out:    cubic-bezier(0.22,1,0.36,1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-serif);
+      font-size: 1.0625rem;
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+    /* ── Layout ──────────────────────────────────────────────────────── */
+    header {
+      background: var(--fg);
+      color: var(--bg);
+      padding: 2rem 3rem;
+      display: flex;
+      align-items: baseline;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    header h1 { font-size: 1.5rem; font-weight: 600; font-family: var(--font-sans); letter-spacing: -0.01em; }
+    header .subtitle { font-family: var(--font-serif); font-size: 1rem; opacity: 0.65; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 2rem 6rem; }
+    /* ── Tabs ────────────────────────────────────────────────────────── */
+    .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin: 2.5rem 0 2rem; }
+    .tab-btn {
+      font-family: var(--font-sans); font-size: 0.875rem; font-weight: 500;
+      padding: 0.6rem 1.25rem; border: none; background: none; cursor: pointer;
+      color: var(--fg-3); border-bottom: 2px solid transparent; margin-bottom: -1px;
+      transition: color var(--dur-base) var(--ease-out), border-color var(--dur-base);
+    }
+    .tab-btn:hover { color: var(--fg); }
+    .tab-btn.active { color: var(--fg); border-bottom-color: var(--accent); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    /* ── Cards + grids ───────────────────────────────────────────────── */
+    .metric-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .metric-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-large); padding: 1.25rem 1.5rem;
+    }
+    .metric-card .label { font-family: var(--font-sans); font-size: 0.75rem; font-weight: 500; color: var(--fg-3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem; }
+    .metric-card .value { font-family: var(--font-sans); font-size: 2rem; font-weight: 600; color: var(--fg); line-height: 1; }
+    .metric-card .sub { font-size: 0.875rem; color: var(--fg-3); margin-top: 0.3rem; }
+    .pass-badge, .fail-badge, .pending-badge {
+      display: inline-block; font-family: var(--font-sans); font-size: 0.75rem; font-weight: 600;
+      padding: 0.2rem 0.6rem; border-radius: var(--radius-round); vertical-align: middle;
+    }
+    .pass-badge  { background: #d1fae5; color: #065f46; }
+    .fail-badge  { background: #fee2e2; color: #991b1b; }
+    .pending-badge { background: var(--bg-3); color: var(--fg-3); }
+    /* ── Variant table ───────────────────────────────────────────────── */
+    .variant-table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+    .variant-table th {
+      font-family: var(--font-sans); font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--fg-3); border-bottom: 1px solid var(--border);
+      padding: 0.5rem 0.75rem; text-align: left;
+    }
+    .variant-table td { padding: 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .variant-table tr:last-child td { border-bottom: none; }
+    .variant-table tr:hover td { background: var(--bg-2); }
+    .mono { font-family: var(--font-mono); font-size: 0.875rem; }
+    .dir-path { color: var(--accent); font-weight: 600; }
+    .dir-benign { color: var(--olive); font-weight: 600; }
+    .dir-uncertain { color: var(--fg-2); }
+    /* ── Score bars ──────────────────────────────────────────────────── */
+    .score-bar { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-sans); font-size: 0.8125rem; }
+    .score-fill { height: 6px; border-radius: var(--radius-round); background: var(--bg-3); flex: 1 1 80px; position: relative; overflow: hidden; }
+    .score-fill-inner { height: 100%; border-radius: var(--radius-round); background: var(--accent); transition: width 0.5s var(--ease-out); }
+    .score-fill-inner.pass { background: #10b981; }
+    .score-fill-inner.fail { background: #ef4444; }
+    .score-fill-inner.pending { background: var(--bg-3); }
+    /* ── Comparison callout ──────────────────────────────────────────── */
+    .callout {
+      background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+      border-radius: var(--radius-main); padding: 1rem 1.25rem; margin-bottom: 1.5rem;
+      font-size: 0.9375rem;
+    }
+    .callout.ok { border-left-color: #10b981; }
+    .callout.warn { border-left-color: #f59e0b; }
+    .callout .callout-label { font-family: var(--font-sans); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-3); margin-bottom: 0.35rem; }
+    /* ── Section headings ────────────────────────────────────────────── */
+    h2 { font-size: 1.375rem; font-weight: 600; margin: 2rem 0 1rem; }
+    h3 { font-size: 1.1rem; font-weight: 600; font-family: var(--font-sans); margin: 1.5rem 0 0.5rem; color: var(--fg-2); }
+    p.body { color: var(--fg-2); margin-bottom: 1rem; }
+    /* ── ADR prose ───────────────────────────────────────────────────── */
+    .adr-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-large); padding: 2rem; }
+    .adr-section h3 { font-family: var(--font-serif); font-size: 1.1rem; font-weight: 600; color: var(--fg); margin: 1.25rem 0 0.5rem; }
+    .adr-section h3:first-child { margin-top: 0; }
+    .adr-section p { color: var(--fg-2); margin-bottom: 0.75rem; }
+    .adr-section ul { padding-left: 1.25rem; color: var(--fg-2); margin-bottom: 0.75rem; }
+    .adr-section li { margin-bottom: 0.3rem; }
+    code { font-family: var(--font-mono); font-size: 0.875em; background: var(--bg-2); padding: 0.1em 0.3em; border-radius: var(--radius-small); }
+    /* ── Status banner ───────────────────────────────────────────────── */
+    .status-banner {
+      display: flex; align-items: center; gap: 1rem;
+      background: var(--bg-2); border: 1px solid var(--border);
+      border-radius: var(--radius-main); padding: 0.85rem 1.25rem; margin-bottom: 2rem;
+      font-family: var(--font-sans); font-size: 0.875rem; color: var(--fg-2);
+    }
+    .status-banner .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--fg-3); flex-shrink: 0; }
+    .status-banner .dot.green { background: #10b981; }
+    .status-banner .dot.amber { background: #f59e0b; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Variant Explorer</h1>
+  <span class="subtitle">Step 7 — RAG + Citations</span>
+</header>
+
+<div class="container">
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('harness')">RAG Harness</button>
+    <button class="tab-btn" onclick="showTab('judge')">Judge Scores</button>
+    <button class="tab-btn" onclick="showTab('corpus')">Corpus</button>
+    <button class="tab-btn" onclick="showTab('adr')">ADR 0007</button>
+  </div>
+
+  <!-- ── Tab 1: RAG Harness ─────────────────────────────────────────────── -->
+  <div id="tab-harness" class="tab-panel active">
+    <h2>RAG harness comparison</h2>
+    <p class="body">
+      8 PTEN variants run twice: Step 6 baseline (no context) vs Step 7 RAG (top-5 BM25 hits).
+      Primary metric: <strong>pmid=null rate</strong> before vs after RAG.
+    </p>
+
+    <div id="status-harness" class="status-banner">
+      <span class="dot amber"></span>
+      <span>ANTHROPIC_API_KEY not set — run <code>python3 -m llm.run_harness</code> then <code>python3 -m llm.run_harness --rag</code> to populate results.</span>
+    </div>
+
+    <div class="metric-grid" id="harness-metrics">
+      <div class="metric-card">
+        <div class="label">Baseline null PMIDs</div>
+        <div class="value" id="m-baseline-null">—</div>
+        <div class="sub">before RAG</div>
+      </div>
+      <div class="metric-card">
+        <div class="label">RAG null PMIDs</div>
+        <div class="value" id="m-rag-null">—</div>
+        <div class="sub">after RAG</div>
+      </div>
+      <div class="metric-card">
+        <div class="label">Validation pass rate</div>
+        <div class="value" id="m-pass-rate">—</div>
+        <div class="sub">RAG run</div>
+      </div>
+      <div class="metric-card">
+        <div class="label">Variants run</div>
+        <div class="value" id="m-n-variants">8</div>
+        <div class="sub">harness size</div>
+      </div>
+    </div>
+
+    <table class="variant-table" id="harness-table">
+      <thead>
+        <tr>
+          <th>Variant</th>
+          <th>LLR</th>
+          <th>Label</th>
+          <th>Direction (RAG)</th>
+          <th>Confidence</th>
+          <th>Null PMIDs before</th>
+          <th>Null PMIDs after</th>
+          <th>Validation</th>
+        </tr>
+      </thead>
+      <tbody id="harness-tbody">
+        <!-- populated by JS -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Tab 2: Judge Scores ────────────────────────────────────────────── -->
+  <div id="tab-judge" class="tab-panel">
+    <h2>Tier-2 LLM-as-judge</h2>
+    <p class="body">
+      Model: <code>claude-haiku-4-5-20251001</code>. Pass threshold (ADR 0004):
+      faithfulness ≥ 3.5 AND citation precision ≥ 3.5, averaged across 8 variants.
+    </p>
+
+    <div id="status-judge" class="status-banner">
+      <span class="dot amber"></span>
+      <span>No judge scores yet — run <code>python3 -m rag.run_judge</code> after the RAG harness completes.</span>
+    </div>
+
+    <div class="metric-grid" id="judge-metrics">
+      <div class="metric-card">
+        <div class="label">Avg faithfulness</div>
+        <div class="value" id="j-faith">—</div>
+        <div class="sub">threshold 3.5</div>
+      </div>
+      <div class="metric-card">
+        <div class="label">Avg citation precision</div>
+        <div class="value" id="j-cite">—</div>
+        <div class="sub">threshold 3.5</div>
+      </div>
+      <div class="metric-card">
+        <div class="label">Avg calibration</div>
+        <div class="value" id="j-cal">—</div>
+        <div class="sub">informational</div>
+      </div>
+      <div class="metric-card">
+        <div class="label">Tier-2 verdict</div>
+        <div class="value" id="j-verdict">—</div>
+        <div class="sub" id="j-verdict-sub"></div>
+      </div>
+    </div>
+
+    <table class="variant-table" id="judge-table">
+      <thead>
+        <tr>
+          <th>Variant</th>
+          <th>Label</th>
+          <th>Faithfulness</th>
+          <th>Citation precision</th>
+          <th>Calibration</th>
+          <th>Passed</th>
+        </tr>
+      </thead>
+      <tbody id="judge-tbody">
+        <!-- populated by JS -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Tab 3: Corpus ──────────────────────────────────────────────────── -->
+  <div id="tab-corpus" class="tab-panel">
+    <h2>PubMed corpus</h2>
+    <p class="body">
+      ~200 PTEN / phosphatase-biology abstracts fetched via NCBI Entrez.
+      Cached at <code>data/rag/corpus.jsonl</code>. Re-runs read from cache — one network round-trip.
+    </p>
+
+    <div id="status-corpus" class="status-banner">
+      <span class="dot amber"></span>
+      <span>Corpus not yet fetched. It is fetched automatically on the first <code>--rag</code> run.</span>
+    </div>
+
+    <div class="metric-grid" id="corpus-metrics">
+      <div class="metric-card">
+        <div class="label">Total papers</div>
+        <div class="value" id="c-total">—</div>
+        <div class="sub">after de-dup</div>
+      </div>
+      <div class="metric-card">
+        <div class="label">With abstract</div>
+        <div class="value" id="c-abstract">—</div>
+        <div class="sub">indexed by BM25</div>
+      </div>
+      <div class="metric-card">
+        <div class="label">Year range</div>
+        <div class="value" id="c-years">—</div>
+        <div class="sub">min – max</div>
+      </div>
+      <div class="metric-card">
+        <div class="label">Search terms</div>
+        <div class="value">2</div>
+        <div class="sub">de-duped to single JSONL</div>
+      </div>
+    </div>
+
+    <h3>Search terms used</h3>
+    <ul style="padding-left:1.25rem; color:var(--fg-2); font-size:0.9375rem; margin-bottom:1.5rem;">
+      <li><code>PTEN phosphatase missense variant pathogenic</code></li>
+      <li><code>PTEN Cowden syndrome pathogenic mutation</code></li>
+    </ul>
+
+    <h3>BM25 retrieval approach</h3>
+    <div class="callout ok">
+      <div class="callout-label">Design choice</div>
+      BM25 (k1=1.5, b=0.75) — pure Python, zero external deps. Query = variant + position + domain context.
+      Top-5 per variant injected as <code>## Retrieved literature</code> block. Upgrade path to
+      sentence-transformers if recall proves insufficient.
+    </div>
+  </div>
+
+  <!-- ── Tab 4: ADR 0007 ────────────────────────────────────────────────── -->
+  <div id="tab-adr" class="tab-panel">
+    <h2>ADR 0007 — RAG stack for citation grounding</h2>
+    <p class="body">Date: 2026-06-04 &nbsp;|&nbsp; Status: Accepted &nbsp;|&nbsp; Relates to: ADR 0004, ADR 0006</p>
+
+    <div class="adr-section">
+      <h3>Context</h3>
+      <p>Step 6 established the LLM interpretation layer. All <code>cited_claims</code> in the Step 6
+      dry-run had <code>pmid: null</code> — placeholders only, no literature context. ADR 0004 requires
+      citation precision ≥ 3.5 (Tier-2 LLM-as-judge) to pass Step 7. A retrieval layer is needed to
+      supply real, relevant PubMed abstracts at inference time, while keeping external dependencies to zero.</p>
+
+      <h3>Decision</h3>
+      <p><strong>Corpus:</strong> NCBI Entrez eutils — two search terms × 100 results, de-duped to ~200 records,
+      stored as <code>data/rag/corpus.jsonl</code>. Cache-on-disk: subsequent runs are free.</p>
+      <p><strong>Retrieval:</strong> BM25 (k1=1.5, b=0.75). Pure Python, ~60 lines. Query = variant + position +
+      domain. Top-5 per call.</p>
+      <p><strong>Prompt injection:</strong> <code>build_user_prompt()</code> accepts <code>retrieved_context</code>
+      and appends a <code>## Retrieved literature</code> block. Model is instructed to prefer listed PMIDs
+      and cite only where the abstract genuinely supports the claim.</p>
+      <p><strong>Tier-2 judge:</strong> <code>claude-haiku-4-5-20251001</code>, one call per variant returning all
+      three rubric scores. Pass threshold: faithfulness ≥ 3.5 AND citation precision ≥ 3.5 (averaged).</p>
+
+      <h3>Consequences</h3>
+      <ul>
+        <li>Citation null-rate should drop substantially with RAG context.</li>
+        <li>BM25 is interpretable — top-ranked papers can be inspected per variant.</li>
+        <li>Corpus is stable and versioned; network calls are one-time.</li>
+        <li>Zero new production dependencies.</li>
+      </ul>
+
+      <h3>Review triggers</h3>
+      <ul>
+        <li>If Tier-2 citation precision avg &lt; 3.0, extend corpus or revise search terms.</li>
+        <li>If B/LB precision is consistently low, revisit gnomAD proxies (ADR 0002 open item).</li>
+        <li>If model weights available locally, consider embedding-based retrieval.</li>
+      </ul>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ── Tab switching ─────────────────────────────────────────────────────────
+function showTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  const btns = document.querySelectorAll('.tab-btn');
+  const tabOrder = ['harness', 'judge', 'corpus', 'adr'];
+  btns[tabOrder.indexOf(id)].classList.add('active');
+}
+
+// ── Score bar helper ──────────────────────────────────────────────────────
+function scoreBar(val, max = 5) {
+  if (val === null || val === undefined) return '<span style="color:var(--fg-3);font-family:var(--font-sans);font-size:0.8125rem">—</span>';
+  const pct = (val / max * 100).toFixed(0);
+  const cls = val >= 3.5 ? 'pass' : val > 0 ? 'fail' : 'pending';
+  return `<div class="score-bar">
+    <span style="font-weight:600;font-family:var(--font-sans);font-size:0.875rem">${val.toFixed(1)}</span>
+    <div class="score-fill"><div class="score-fill-inner ${cls}" style="width:${pct}%"></div></div>
+  </div>`;
+}
+
+// ── Load data/step6/harness_results.json (baseline) ───────────────────────
+// ── and data/step7/harness_results_rag.json (RAG run) ────────────────────
+//
+// This page is a static HTML — it reads from embedded DATA objects below.
+// After each run, update BASELINE_DATA and RAG_DATA with the actual results.
+
+const BASELINE_DATA = null;  // paste data/step6/harness_results.json contents here after run
+const RAG_DATA      = null;  // paste data/step7/harness_results_rag.json contents here after run
+const JUDGE_DATA    = null;  // paste data/step7/judge_scores.json contents here after run
+const CORPUS_META   = null;  // paste {total, with_abstract, year_min, year_max} after corpus fetch
+
+// ── Harness tab ───────────────────────────────────────────────────────────
+(function renderHarness() {
+  const HARNESS_STATIC = [
+    { variant: "H123D", esmc_llr: -13.215, clinvar_label: "P/LP", review_stars: 3 },
+    { variant: "R130Q", esmc_llr: -11.892, clinvar_label: "P/LP", review_stars: 3 },
+    { variant: "R130L", esmc_llr: -12.563, clinvar_label: "P/LP", review_stars: 2 },
+    { variant: "C211W", esmc_llr:  -5.199, clinvar_label: "P/LP", review_stars: 3 },
+    { variant: "D310G", esmc_llr:  -2.741, clinvar_label: "P/LP", review_stars: 2 },
+    { variant: "A79T",  esmc_llr:  -1.541, clinvar_label: "B/LB", review_stars: 3 },
+    { variant: "S229T", esmc_llr:  -0.410, clinvar_label: "B/LB", review_stars: 3 },
+    { variant: "S360G", esmc_llr:  -7.115, clinvar_label: "B/LB", review_stars: 3, adversarial: true },
+  ];
+
+  const baselineMap = {};
+  const ragMap = {};
+  if (BASELINE_DATA?.results) BASELINE_DATA.results.forEach(r => baselineMap[r.variant] = r);
+  if (RAG_DATA?.results) RAG_DATA.results.forEach(r => ragMap[r.variant] = r);
+
+  const hasRag = RAG_DATA?.results?.some(r => r.output);
+  const hasBaseline = BASELINE_DATA?.results?.some(r => r.output);
+
+  if (hasRag || hasBaseline) {
+    document.getElementById('status-harness').style.display = 'none';
+  }
+
+  // Aggregate metrics
+  if (hasRag) {
+    const ragResults = RAG_DATA.results.filter(r => r.output);
+    const totalClaims = ragResults.reduce((s, r) => s + (r.output?.cited_claims?.length || 0), 0);
+    const nullClaims  = ragResults.reduce((s, r) => s + (r.output?.cited_claims?.filter(c => !c.pmid).length || 0), 0);
+    const passCount   = ragResults.filter(r => r.status === 'pass').length;
+    document.getElementById('m-rag-null').textContent = totalClaims ? `${nullClaims}/${totalClaims}` : '—';
+    document.getElementById('m-pass-rate').textContent = `${passCount}/${ragResults.length}`;
+  }
+  if (hasBaseline) {
+    const bResults = BASELINE_DATA.results.filter(r => r.output);
+    const bTotal = bResults.reduce((s, r) => s + (r.output?.cited_claims?.length || 0), 0);
+    const bNull  = bResults.reduce((s, r) => s + (r.output?.cited_claims?.filter(c => !c.pmid).length || 0), 0);
+    document.getElementById('m-baseline-null').textContent = bTotal ? `${bNull}/${bTotal}` : '—';
+  }
+
+  const tbody = document.getElementById('harness-tbody');
+  tbody.innerHTML = HARNESS_STATIC.map(v => {
+    const bRec = baselineMap[v.variant];
+    const rRec = ragMap[v.variant];
+
+    const labelCls = v.clinvar_label === 'B/LB' ? 'dir-benign' : 'dir-path';
+
+    const directionCell = rRec?.output
+      ? `<span class="${rRec.output.narrative_direction === 'pathogenic' ? 'dir-path' : rRec.output.narrative_direction === 'benign' ? 'dir-benign' : 'dir-uncertain'}">${rRec.output.narrative_direction}</span>`
+      : '<span style="color:var(--fg-3);font-family:var(--font-sans);font-size:0.8125rem">—</span>';
+
+    const confCell = rRec?.output
+      ? `<span style="font-family:var(--font-sans);font-size:0.8125rem">${rRec.output.confidence_band}</span>`
+      : '—';
+
+    function nullRate(rec) {
+      if (!rec?.output?.cited_claims) return '<span style="color:var(--fg-3)">—</span>';
+      const n = rec.output.cited_claims.filter(c => !c.pmid).length;
+      const t = rec.output.cited_claims.length;
+      const col = n === 0 ? '#10b981' : n === t ? '#ef4444' : '#f59e0b';
+      return `<span style="font-family:var(--font-mono);font-size:0.875rem;color:${col}">${n}/${t}</span>`;
+    }
+
+    const valCell = rRec?.validation
+      ? (rRec.validation.passed
+          ? '<span class="pass-badge">pass</span>'
+          : `<span class="fail-badge">fail</span>`)
+      : (rRec?.status === 'dry_run'
+          ? '<span class="pending-badge">dry-run</span>'
+          : '<span class="pending-badge">—</span>');
+
+    return `<tr>
+      <td><span class="mono">${v.variant}</span>${v.adversarial ? ' <span style="font-family:var(--font-sans);font-size:0.75rem;color:var(--fg-3)">[adversarial]</span>' : ''}</td>
+      <td><span class="mono">${v.esmc_llr.toFixed(2)}</span></td>
+      <td><span class="${labelCls}">${v.clinvar_label}</span> <span style="font-family:var(--font-sans);font-size:0.75rem;color:var(--fg-3)">${v.review_stars}★</span></td>
+      <td>${directionCell}</td>
+      <td>${confCell}</td>
+      <td>${nullRate(bRec)}</td>
+      <td>${nullRate(rRec)}</td>
+      <td>${valCell}</td>
+    </tr>`;
+  }).join('');
+})();
+
+// ── Judge tab ─────────────────────────────────────────────────────────────
+(function renderJudge() {
+  if (!JUDGE_DATA?.scores?.length) return;
+  document.getElementById('status-judge').style.display = 'none';
+
+  const { averages, overall_pass, scores } = JUDGE_DATA;
+  document.getElementById('j-faith').textContent = averages.score_faithfulness.toFixed(2);
+  document.getElementById('j-cite').textContent  = averages.citation_precision.toFixed(2);
+  document.getElementById('j-cal').textContent   = averages.confidence_calibration.toFixed(2);
+  document.getElementById('j-verdict').textContent = overall_pass ? 'PASS' : 'FAIL';
+  document.getElementById('j-verdict').style.color = overall_pass ? '#10b981' : '#ef4444';
+  document.getElementById('j-verdict-sub').textContent = overall_pass ? 'both thresholds met' : 'below threshold';
+
+  const tbody = document.getElementById('judge-tbody');
+  tbody.innerHTML = scores.map(s => {
+    const baseRec = { clinvar_label: '—' };
+    return `<tr>
+      <td><span class="mono">${s.variant}</span></td>
+      <td>—</td>
+      <td>${scoreBar(s.score_faithfulness)}</td>
+      <td>${scoreBar(s.citation_precision)}</td>
+      <td>${scoreBar(s.confidence_calibration)}</td>
+      <td>${s.passed ? '<span class="pass-badge">pass</span>' : (s.error ? '<span class="fail-badge">error</span>' : '<span class="fail-badge">fail</span>')}</td>
+    </tr>`;
+  }).join('');
+})();
+
+// ── Corpus tab ────────────────────────────────────────────────────────────
+(function renderCorpus() {
+  if (!CORPUS_META) return;
+  document.getElementById('status-corpus').style.display = 'none';
+  document.getElementById('c-total').textContent    = CORPUS_META.total ?? '—';
+  document.getElementById('c-abstract').textContent = CORPUS_META.with_abstract ?? '—';
+  document.getElementById('c-years').textContent    = CORPUS_META.year_min && CORPUS_META.year_max
+    ? `${CORPUS_META.year_min}–${CORPUS_META.year_max}` : '—';
+})();
+</script>
+</body>
+</html>

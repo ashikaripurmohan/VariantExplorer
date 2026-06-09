@@ -1,0 +1,36 @@
+{
+  "spearman_matreyek": {
+    "n": 5083,
+    "spearman_rho": 0.396
+  },
+  "spearman_mighell": {
+    "n": 7260,
+    "spearman_rho": 0.4172
+  },
+  "auroc_clinvar": {
+    "train": {
+      "split": "train",
+      "n_total": 194,
+      "n_pathogenic": 188,
+      "n_benign": 6,
+      "auroc": 0.984,
+      "auroc_95ci": [
+        0.9513,
+        1.0
+      ]
+    },
+    "test": {
+      "split": "test",
+      "n_total": 48,
+      "n_pathogenic": 47,
+      "n_benign": 1,
+      "auroc": 1.0,
+      "auroc_95ci": [
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "contamination_flag": true,
+  "contamination_note": "Test AUROC > 0.90: ESMC may have memorised PTEN ClinVar labels during pre-training. Cross-check with ProteinGym \u03c1 to distinguish memorisation from genuine biology signal."
+}

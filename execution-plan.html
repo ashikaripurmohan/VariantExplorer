@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Variant Explorer — Execution Plan</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2210 8 84 84%22><text x=%2250%22 y=%22.92em%22 font-size=%22100%22 text-anchor=%22middle%22>%F0%9F%A6%A9</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --paper:#fbf7ee; --paper-2:#f3ecdd; --card:#fffdf8; --ink:#2b2a26; --ink-2:#6b6658; --ink-3:#9a9384;
+    --line:rgba(43,42,38,.12); --line-2:rgba(43,42,38,.22);
+    --coral:#e2745a; --sage:#7f9a6f; --sky:#5f93a6; --gold:#cf9a2e; --plum:#9a6a8e;
+    --font-disp:'Fraunces',Georgia,serif; --font-ui:'Space Grotesk',system-ui,sans-serif; --font-mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-ui);
+    background-image:radial-gradient(var(--line) 0.7px,transparent 0.7px);background-size:22px 22px;
+    -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:980px;margin:0 auto;padding:3rem 1.5rem 5rem;}
+
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:1rem 2rem;justify-content:space-between;
+    border-bottom:2px dashed var(--line-2);padding-bottom:1.5rem;margin-bottom:1.5rem;}
+  .eyebrow{font-size:0.72rem;letter-spacing:0.22em;text-transform:uppercase;color:var(--coral);
+    font-weight:600;margin:0 0 0.4rem;}
+  h1{font-family:var(--font-disp);font-size:2.7rem;font-weight:600;margin:0;letter-spacing:-0.01em;line-height:1;}
+  .vtag{font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-3);}
+  .prog{display:flex;align-items:center;gap:0.8rem;}
+  .prog .count{font-family:var(--font-disp);font-size:1.05rem;color:var(--ink-2);white-space:nowrap;}
+  .dots{display:flex;gap:5px;}
+  .dots i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;
+    transition:background .3s,transform .3s;}
+  .dots i.on{background:var(--sage);transform:scale(1.08);}
+
+  .tabs{display:flex;gap:0.4rem;margin-bottom:1rem;}
+  .tab{font-family:var(--font-ui);font-size:0.85rem;font-weight:500;color:var(--ink-2);
+    background:transparent;border:1.5px solid var(--line-2);border-radius:100vw;padding:0.4rem 1.1rem;
+    cursor:pointer;transition:all .2s;}
+  .tab:hover{border-color:var(--ink);}
+  .tab.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .spacer{flex:1;}
+  .mini{font-family:var(--font-ui);font-size:0.78rem;font-weight:500;color:var(--ink-2);
+    background:var(--card);border:1.5px solid var(--line-2);border-radius:100vw;padding:0.4rem 0.9rem;cursor:pointer;transition:all .2s;}
+  .mini:hover{border-color:var(--coral);color:var(--coral);}
+
+  /* file bar */
+  .filebar{display:flex;align-items:center;gap:0.7rem;flex-wrap:wrap;background:var(--card);
+    border:1.5px solid var(--line);border-radius:14px;padding:0.6rem 0.95rem;margin-bottom:1.75rem;
+    font-size:0.85rem;color:var(--ink-2);box-shadow:3px 3px 0 var(--paper-2);}
+  .filebar .ind{width:10px;height:10px;border-radius:50%;background:var(--ink-3);flex:none;}
+  .filebar.ok .ind{background:var(--sage);} .filebar.warn .ind{background:var(--gold);}
+  .filebar .grow{flex:1;min-width:120px;}
+  .filebar button{font-family:var(--font-ui);font-size:0.76rem;font-weight:600;color:#fff;background:var(--coral);
+    border:none;border-radius:100vw;padding:0.42rem 1rem;cursor:pointer;}
+  .filebar button.ghost{background:transparent;color:var(--ink-2);border:1.5px solid var(--line-2);font-weight:500;}
+  .filebar .savemsg{font-family:var(--font-mono);font-size:0.68rem;color:var(--sage);min-width:54px;}
+  .filebar code{font-family:var(--font-mono);font-size:0.8rem;color:var(--ink);}
+
+  .step{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:1.2rem 1.3rem;
+    margin-bottom:1rem;display:grid;grid-template-columns:1fr 300px;gap:1.4rem;
+    box-shadow:4px 4px 0 var(--paper-2);transition:opacity .3s,box-shadow .2s,transform .2s;position:relative;}
+  .step:hover{box-shadow:5px 6px 0 var(--paper-2);}
+  @media(max-width:760px){.step{grid-template-columns:1fr;}}
+  .step .med{position:absolute;top:-14px;left:-12px;width:38px;height:38px;background:var(--accent,var(--gold));
+    color:#fff;border:1.5px solid var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-mono);font-size:0.92rem;transform:rotate(-7deg);box-shadow:0 3px 0 rgba(0,0,0,.12);}
+  .tagrow{display:flex;align-items:center;gap:0.55rem;margin-bottom:0.35rem;flex-wrap:wrap;}
+  .tag{font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;color:#fff;
+    background:var(--accent,var(--gold));padding:0.16rem 0.55rem;border-radius:100vw;}
+  .step h3{font-family:var(--font-disp);font-size:1.32rem;font-weight:600;margin:0.1rem 0 0.35rem;
+    letter-spacing:-0.01em;line-height:1.15;}
+  .step .blurb{font-family:var(--font-disp);font-size:1.02rem;color:var(--ink-2);margin:0;line-height:1.5;}
+  .deliv{font-family:var(--font-mono);font-size:0.72rem;color:var(--ink-3);margin-top:0.7rem;}
+  .deliv b{color:var(--ink-2);font-weight:400;}
+
+  .seg{display:inline-flex;border:1.5px solid var(--line-2);border-radius:100vw;overflow:hidden;margin-top:0.9rem;}
+  .seg button{font-family:var(--font-ui);font-size:0.7rem;font-weight:500;border:none;background:transparent;
+    color:var(--ink-2);padding:0.3rem 0.7rem;cursor:pointer;transition:all .15s;letter-spacing:0.02em;}
+  .seg button+button{border-left:1.5px solid var(--line-2);}
+  .seg button.sel[data-s="todo"]{background:var(--ink-3);color:#fff;}
+  .seg button.sel[data-s="doing"]{background:var(--gold);color:#fff;}
+  .seg button.sel[data-s="done"]{background:var(--sage);color:#fff;}
+
+  .notes-wrap label{font-size:0.66rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-3);
+    display:block;margin-bottom:0.4rem;font-weight:600;}
+  textarea{width:100%;min-height:120px;resize:vertical;font-family:var(--font-ui);font-size:0.9rem;
+    line-height:1.5;color:var(--ink);background:var(--paper);border:1.5px dashed var(--line-2);
+    border-radius:12px;padding:0.7rem 0.8rem;transition:border-color .2s;}
+  textarea:focus{outline:none;border-color:var(--coral);border-style:solid;}
+  textarea::placeholder{color:var(--ink-3);}
+
+  .step.done{opacity:.62;transform:rotate(-0.3deg);}
+  .step.done h3{text-decoration:line-through;text-decoration-color:var(--line-2);}
+  .step.collapsed{grid-template-columns:1fr;cursor:pointer;padding:0.7rem 1.3rem;}
+  .step.collapsed .body-right,.step.collapsed .blurb,.step.collapsed .deliv,.step.collapsed .seg{display:none;}
+  .step.collapsed .tagrow{margin-bottom:0;} .step.collapsed h3{margin:0;font-size:1.1rem;}
+  .step.collapsed::after{content:"✓ done · click to open";position:absolute;right:1.2rem;top:50%;
+    transform:translateY(-50%);font-family:var(--font-mono);font-size:0.68rem;color:var(--sage);}
+  .pop{animation:pop .4s cubic-bezier(.22,1,.36,1);}
+  @keyframes pop{0%{transform:scale(.96)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+
+  .log-item{display:grid;grid-template-columns:auto 1fr;gap:1rem;padding:1rem 0;border-bottom:1px dashed var(--line);}
+  .log-item .v{font-family:var(--font-mono);font-size:0.8rem;color:#fff;background:var(--plum);
+    align-self:start;padding:0.2rem 0.6rem;border-radius:100vw;white-space:nowrap;}
+  .log-item .d{font-family:var(--font-mono);font-size:0.68rem;color:var(--ink-3);}
+  .log-item p{font-family:var(--font-disp);font-size:1.05rem;color:var(--ink-2);margin:0.15rem 0 0;}
+  .hint{font-size:0.85rem;color:var(--ink-3);font-style:italic;margin-top:1.5rem;}
+  /* about tab */
+  .about{max-width:760px;}
+  .about .lead{font-family:var(--font-disp);font-size:1.55rem;line-height:1.4;color:var(--ink);margin:0 0 0.5rem;}
+  .about h2{font-family:var(--font-ui);font-size:0.72rem;letter-spacing:0.16em;text-transform:uppercase;
+    color:var(--coral);margin:2.1rem 0 0.7rem;font-weight:600;}
+  .about p{font-family:var(--font-disp);font-size:1.08rem;line-height:1.6;color:var(--ink-2);margin:0 0 1rem;}
+  .about p b{color:var(--ink);}
+  .foundation{display:grid;grid-template-columns:repeat(3,1fr);gap:0.9rem;margin:0.4rem 0 0.6rem;}
+  @media(max-width:680px){.foundation{grid-template-columns:1fr;}}
+  .fcard{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:1rem 1.05rem;
+    box-shadow:3px 3px 0 var(--paper-2);}
+  .fcard .fname{font-family:var(--font-mono);font-size:0.82rem;color:var(--sky);font-weight:500;margin-bottom:0.4rem;}
+  .fcard p{font-family:var(--font-disp);font-size:0.96rem;margin:0;line-height:1.5;color:var(--ink-2);}
+  .funbox{background:var(--paper-2);border:1.5px dashed var(--coral);border-radius:16px;padding:1.2rem 1.4rem;margin:1.6rem 0 0.4rem;}
+  .funbox h2{margin-top:0;}
+  .funbox p:last-child{margin-bottom:0;}
+  .disclaim{font-family:var(--font-mono);font-size:0.74rem;line-height:1.5;color:var(--ink-3);margin-top:1.3rem;}
+  .hidden{display:none;}
+  footer{margin-top:3rem;font-family:var(--font-mono);font-size:0.72rem;color:var(--ink-3);text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">Variant Explorer · Build</p>
+      <h1>Execution plan</h1>
+      <span class="vtag" id="vtag"></span>
+    </div>
+    <div class="prog">
+      <span class="count" id="pcount"></span>
+      <div class="dots" id="pdots"></div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-view="steps">Steps</button>
+    <button class="tab" data-view="about">About</button>
+    <button class="tab" data-view="log">Changelog</button>
+    <span class="spacer"></span>
+    <button class="mini" id="copyBtn">Copy progress</button>
+  </div>
+
+  <div class="filebar" id="filebar"></div>
+
+  <div id="view-steps"></div>
+  <div id="view-about" class="hidden"></div>
+  <div id="view-log" class="hidden"></div>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+/* ===================================================================
+   EDIT ZONE — change steps/changelog here. Render code is generic below.
+   • combine steps → merge two objects into one, keep a stable id
+   • reorder       → reorder array entries
+   • add a step    → add an object (give it a fresh stable id)
+   Statuses + notes are persisted to plan.md (File System Access API)
+   and mirrored to localStorage. They are keyed by stable step id, so
+   they are NEVER affected by edits to this data.
+   =================================================================== */
+const VERSION = "0.5";
+const UPDATED = "2026-06-03";
+
+const TAGS = { found:"var(--coral)", eval:"var(--sky)", build:"var(--sage)" };
+
+const STEPS = [
+  { id:"s1", tag:"found", tagLabel:"Foundations", title:"Versioned decision record",
+    blurb:"Confirm the ESMC checkpoint license, get the Biohub API token, and write the honest claims — recorded as dated ADR entries with a review trigger, not a one-time checkbox.",
+    deliv:"Deliverable: LICENSES.md + decision log" },
+
+  { id:"s2", tag:"found", tagLabel:"Foundations", title:"Choose the wedge protein — eval-first",
+    blurb:"Select on label quality, sequence/isoform clarity, DMS coverage, and structure confidence — not fame. PTEN or a clean ProteinGym assay as the proof; GFP is demo candy only.",
+    deliv:"Deliverable: protein + label-source decision" },
+
+  { id:"s3", tag:"found", tagLabel:"Foundations", title:"Model behavior ledger — day one",
+    blurb:"Before scoring anything, define the log record: model/checkpoint, sequence version, structure source, score method, corpus version, prompt/schema version. Every scored variant writes one.",
+    deliv:"Deliverable: ledger schema + writer" },
+
+  { id:"s4", tag:"eval", tagLabel:"Evals", title:"Eval spec + golden set",
+    blurb:"Two named tiers. Tier 1 (no LLM): score-separation AUROC vs DMS/ClinVar labels — the load-bearing wall. Tier 2 (LLM-judge): explanation faithfulness + citation precision. Input zone split from hidden answer key; dev + sealed test sets.",
+    deliv:"Deliverable: golden set + eval spec" },
+
+  { id:"s5", tag:"eval", tagLabel:"Evals", title:"Capability probe — raw ESMC",
+    blurb:"Score the dev set naively and look where separation holds vs blurs. Falls out: a failure taxonomy and the Tier-1 baseline number every future change is measured against. A Python harness, not an app.",
+    deliv:"Deliverable: baseline score + failure taxonomy" },
+
+  { id:"s6", tag:"build", tagLabel:"Build", title:"LLM-vs-code boundary + output contract",
+    blurb:"Draw the line: LLM parses input & writes the cited read-out; code validates the residue, builds the scan, fetches structure, gates on pLDDT/pTM; ESMC scores. Lock the structured-output result schema.",
+    deliv:"Deliverable: data contract + schema" },
+
+  { id:"s7", tag:"build", tagLabel:"Build", title:"Curated evidence layer (RAG)",
+    blurb:"Version-pinned corpus only — ClinVar, UniProt, ProteinGym/DMS metadata, model cards. No open-web mush, so every citation is real. Corpus version becomes a ledger field.",
+    deliv:"Deliverable: cached corpus + retriever" },
+
+  { id:"s8", tag:"build", tagLabel:"Build", title:"PRD — thin front door",
+    blurb:"A short doc that links out to the golden set and data contract as the source of truth. It points; it does not duplicate. Not a vibes document.",
+    deliv:"Deliverable: PRD.md" },
+
+  { id:"s9", tag:"build", tagLabel:"Build", title:"Thin-loop MVP, then grow",
+    blurb:"Narrowest slice: variant → validate → score → one cached structure + uncertainty → one-line cited read-out in draft awaiting approval, graded against the sealed test set. Score synchronously, stream the heatmap async. Then grow only what you can still grade.",
+    deliv:"Deliverable: working thin loop" },
+];
+
+const CHANGELOG = [
+  { v:”0.5”, d:”2026-06-03”, note:”Step 4 done. ADR 0004 eval spec locked. Golden set assembled: UniProt P60484 (403 aa) confirmed; 242 ClinVar PTEN missense variants (235 P/LP, 7 B/LB) at ≥1★; stratified 80/20 train/test split sealed; ProteinGym Matreyek 2021 (5,083 variants) + Mighell 2018 (7,260 variants) with zero sequence mismatches. Key finding: DMS cross-check is the primary eval signal — 97:3 class imbalance in ClinVar makes binary AUROC secondary. R130Q checks out: abundant but enzymatically dead.” },
+  { v:”0.4”, d:”2026-06-03”, note:”Rewrote About copy in third person (about the app, not “I/we”); reframed purpose as a hobby/learning project — explicitly not commercial and not a serious research effort.” },
+  { v:"0.3", d:"2026-06-03", note:"Added an About tab — plain-language overview of what Variant Explorer is, how it builds on Biohub's ESMC / Fold / Atlas, and why it exists (a for-fun learning + portfolio project). Reusable as app copy later." },
+  { v:"0.2", d:"2026-06-03", note:"Storage upgrade: statuses + notes now read/write a real plan.md file via the File System Access API (Chrome), mirrored to localStorage as a safety net. Auto-reconnects on revisit." },
+  { v:"0.1", d:"2026-06-03", note:"Initial nine-step execution plan with per-step notes, status tracking, and changelog." },
+];
+
+// About-tab copy (static, authored — not synced to plan.md). Edit freely.
+const ABOUT = {
+  lead: "Variant Explorer is a small, curiosity-driven app: given one tiny change in a protein, it tries to say — in plain language, with its sources shown, and a human signing off — whether that change is likely harmful or harmless.",
+  what: [
+    "A protein is a long chain of amino-acid “letters” folded into a 3D shape that does a job in the body. Change one letter and sometimes nothing happens — and sometimes the protein breaks and disease follows. Working out which is which is slow, expert work today.",
+    "Variant Explorer takes a single such change, asks a powerful protein AI how disruptive it looks, shows where it sits in the protein’s 3D structure, gathers the supporting evidence, and writes a short, cited read-out. A person reviews and approves it before anything is treated as final."
+  ],
+  foundations: [
+    { name:"ESMC", what:"A giant AI that has “read” billions of protein sequences and learned what looks normal. Asked about a sequence, it reports how surprising each letter is — the signal the app uses for “is this change risky?”" },
+    { name:"Fold (ESMFold2)", what:"Turns a protein’s sequence into its 3D shape, fast — accurate enough to rival AlphaFold 3." },
+    { name:"ESM Atlas", what:"A searchable map of ~6.8 billion proteins and ~1.1 billion pre-computed 3D structures. The app looks structures up here instead of folding from scratch." }
+  ],
+  fit: [
+    "Variant Explorer is <b>not</b> a better model, and does not try to be. Biohub’s tools are the raw materials: the engine, the map, the storage. The app sits on top of them — composing the model’s surprise-score, a structure from the Atlas, and retrieved evidence into one interpretable, cited, human-approved answer.",
+    "The analogy: Biohub’s models are like cloud storage or a mapping API; Variant Explorer is like Dropbox or a turn-by-turn navigation app — the thing those raw capabilities get used for. Its value is <b>interpretation and trust, not raw model power.</b>"
+  ],
+  fun: [
+    "Variant Explorer is a hobby project, built for learning. It exists to explore the frontier of AI product-building — structured extraction, retrieval, tool calling, evals, human-in-the-loop — on a genuinely fascinating domain, using brand-new public models the week they shipped.",
+    "It is not a commercial product and not a serious research effort. Anyone is welcome to use it, but its purpose is understanding and craft, nothing more."
+  ],
+  disclaimer: "Not a medical device. Not for clinical decisions. Research and education only — every output is reviewed by a human before it’s treated as final."
+};
+
+/* ===================================================================
+   GENERIC RENDER + PERSISTENCE — no project content below this line.
+   =================================================================== */
+const KEY = "variant-explorer-plan";
+const ORDER = ["todo","doing","done"];
+const LABELS = { todo:"To do", doing:"Doing", done:"Done" };
+const $ = (id)=>document.getElementById(id);
+const supportsFSA = ("showSaveFilePicker" in window);
+let fileHandle = null;
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+let expanded = new Set();
+const get = (id)=>state[id] || (state[id]={status:"todo",notes:""});
+
+$("vtag").textContent = `v${VERSION} · updated ${UPDATED} · syncs to plan.md`;
+
+/* ---------- markdown <-> state ---------- */
+function toMarkdown(){
+  let md = `# Variant Explorer — Execution Plan\n`;
+  md += `<!-- v${VERSION} · synced with execution-plan.html. Your statuses + notes live in this file. -->\n\n`;
+  STEPS.forEach((s,i)=>{
+    const st = get(s.id);
+    md += `## ${s.id} · [${st.status}] ${i+1}. ${s.title}\n`;
+    const notes = (st.notes||"").trim();
+    if(notes) md += notes.split("\n").map(l=>`> ${l}`).join("\n") + "\n";
+    md += "\n";
+  });
+  return md;
+}
+function fromMarkdown(text){
+  const out = {};
+  text.split(/\n(?=## )/).forEach(b=>{
+    const m = b.match(/^## (s\d+) · \[(todo|doing|done)\][^\n]*\n?([\s\S]*)$/);
+    if(!m) return;
+    const notes = (m[3]||"").split("\n").filter(l=>l.startsWith(">"))
+      .map(l=>l.replace(/^>\s?/,"")).join("\n").trim();
+    out[m[1]] = { status:m[2], notes };
+  });
+  return out;
+}
+
+/* ---------- IndexedDB (stores the file handle) ---------- */
+function idb(){ return new Promise((res,rej)=>{ const r=indexedDB.open("ve-plan",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("kv"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function idbSet(k,v){ const db=await idb(); return new Promise((res,rej)=>{ const t=db.transaction("kv","readwrite");
+  t.objectStore("kv").put(v,k); t.oncomplete=()=>res(); t.onerror=()=>rej(t.error); }); }
+async function idbGet(k){ const db=await idb(); return new Promise((res,rej)=>{ const t=db.transaction("kv","readonly");
+  const rq=t.objectStore("kv").get(k); rq.onsuccess=()=>res(rq.result); rq.onerror=()=>rej(rq.error); }); }
+
+/* ---------- file I/O ---------- */
+async function verifyPermission(h, request){
+  const opts={mode:"readwrite"};
+  if((await h.queryPermission(opts))==="granted") return true;
+  if(request && (await h.requestPermission(opts))==="granted") return true;
+  return false;
+}
+async function readFromFile(){
+  const text = await (await fileHandle.getFile()).text();
+  if(text.trim()){ Object.assign(state, fromMarkdown(text)); localStorage.setItem(KEY, JSON.stringify(state)); }
+}
+let writeTimer=null;
+function scheduleWrite(){ clearTimeout(writeTimer); writeTimer=setTimeout(writeToFile,350); }
+async function writeToFile(){
+  if(!fileHandle) return;
+  try{
+    if(!(await verifyPermission(fileHandle,false))){ renderFileBar(); return; }
+    const w = await fileHandle.createWritable(); await w.write(toMarkdown()); await w.close();
+    flashSave();
+  }catch(e){/* swallow */}
+}
+async function connect(){
+  try{
+    fileHandle = await window.showSaveFilePicker({ suggestedName:"plan.md",
+      types:[{description:"Markdown", accept:{"text/markdown":[".md"]}}] });
+    await idbSet("planHandle", fileHandle);
+    await readFromFile();      // pull in anything already in the file
+    await writeToFile();       // normalize file to current state
+    renderFileBar(); renderSteps(); renderProgress();
+  }catch(e){/* user cancelled */}
+}
+async function reconnect(){
+  if(await verifyPermission(fileHandle,true)){ await readFromFile(); renderFileBar(); renderSteps(); renderProgress(); }
+}
+async function reloadFromFile(){ await readFromFile(); renderSteps(); renderProgress(); flashSave("reloaded"); }
+
+const save = ()=>{ localStorage.setItem(KEY, JSON.stringify(state)); if(fileHandle) scheduleWrite(); };
+
+/* ---------- render ---------- */
+function flashSave(msg){ const el=$("savemsg"); if(!el) return; el.textContent = msg||"saved ✓";
+  clearTimeout(el._t); el._t=setTimeout(()=>el.textContent="",1600); }
+
+function renderFileBar(){
+  const bar=$("filebar");
+  if(!supportsFSA){ bar.className="filebar warn";
+    bar.innerHTML=`<span class="ind"></span><span class="grow">This browser can't write files directly — using local browser storage. Open in Chrome to sync <code>plan.md</code>.</span>`; return; }
+  if(fileHandle){ bar.className="filebar ok";
+    bar.innerHTML=`<span class="ind"></span><span class="grow">Connected — changes save automatically to <code>plan.md</code>.</span>
+      <span class="savemsg" id="savemsg"></span>
+      <button class="ghost" id="reloadBtn">Reload from file</button>`;
+    $("reloadBtn").onclick=reloadFromFile; return; }
+  bar.className="filebar";
+  bar.innerHTML=`<span class="ind"></span><span class="grow">Not connected. Connect a <code>plan.md</code> file to save your notes outside the browser.</span>
+    <button id="connectBtn">Connect plan.md</button>`;
+  $("connectBtn").onclick=connect;
+}
+
+function renderProgress(){
+  const done = STEPS.filter(s=>get(s.id).status==="done").length;
+  $("pcount").textContent = `${done} / ${STEPS.length} done`;
+  $("pdots").innerHTML = STEPS.map(s=>`<i class="${get(s.id).status==="done"?"on":""}"></i>`).join("");
+}
+
+function renderSteps(){
+  const root=$("view-steps"); root.innerHTML="";
+  STEPS.forEach((s,i)=>{
+    const st=get(s.id), isDone=st.status==="done", collapsed=isDone && !expanded.has(s.id);
+    const el=document.createElement("div");
+    el.className="step"+(isDone?" done":"")+(collapsed?" collapsed":"");
+    el.style.setProperty("--accent", TAGS[s.tag]||"var(--gold)");
+    el.innerHTML=`
+      <div class="med">${String(i+1).padStart(2,"0")}</div>
+      <div class="body-left">
+        <div class="tagrow"><span class="tag">${s.tagLabel}</span></div>
+        <h3>${s.title}</h3>
+        <p class="blurb">${s.blurb}</p>
+        <div class="deliv"><b>${s.deliv}</b></div>
+        <div class="seg">${ORDER.map(o=>`<button data-s="${o}" class="${st.status===o?"sel":""}">${LABELS[o]}</button>`).join("")}</div>
+      </div>
+      <div class="body-right notes-wrap">
+        <label>Notes</label>
+        <textarea placeholder="What happened? What went wrong? What didn't?">${(st.notes||"").replace(/</g,"&lt;")}</textarea>
+      </div>`;
+    if(collapsed) el.addEventListener("click",()=>{ expanded.add(s.id); renderSteps(); });
+    el.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",e=>{
+      e.stopPropagation(); st.status=b.dataset.s; save();
+      if(st.status==="done") expanded.delete(s.id); else expanded.add(s.id);
+      renderSteps(); renderProgress();
+      const card=$("view-steps").children[i]; if(card){ card.classList.add("pop"); setTimeout(()=>card.classList.remove("pop"),400); }
+    }));
+    const ta=el.querySelector("textarea");
+    if(ta){ ta.addEventListener("click",e=>e.stopPropagation());
+      ta.addEventListener("input",()=>{ st.notes=ta.value; save(); }); }
+    root.appendChild(el);
+  });
+}
+
+function renderLog(){
+  $("view-log").innerHTML = CHANGELOG.map(c=>
+    `<div class="log-item"><span class="v">v${c.v}</span><div><span class="d">${c.d}</span><p>${c.note}</p></div></div>`).join("") +
+    `<p class="hint">Statuses and notes are saved to <b>plan.md</b> in the folder you choose (and mirrored to this browser as a backup). The file lives in your repo, so it travels to GitHub and to other machines.</p>`;
+}
+
+function renderAbout(){
+  $("view-about").innerHTML = `<div class="about">
+    <p class="lead">${ABOUT.lead}</p>
+    <h2>What it does</h2>
+    ${ABOUT.what.map(p=>`<p>${p}</p>`).join("")}
+    <h2>The foundation — what Biohub built</h2>
+    <div class="foundation">${ABOUT.foundations.map(f=>
+      `<div class="fcard"><div class="fname">${f.name}</div><p>${f.what}</p></div>`).join("")}</div>
+    <h2>How it fits in</h2>
+    ${ABOUT.fit.map(p=>`<p>${p}</p>`).join("")}
+    <div class="funbox"><h2>Why it exists — a hobby project</h2>${ABOUT.fun.map(p=>`<p>${p}</p>`).join("")}</div>
+    <p class="disclaim">${ABOUT.disclaimer}</p>
+  </div>`;
+}
+
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active")); t.classList.add("active");
+  const v=t.dataset.view;
+  $("view-steps").classList.toggle("hidden", v!=="steps");
+  $("view-about").classList.toggle("hidden", v!=="about");
+  $("view-log").classList.toggle("hidden", v!=="log");
+  $("filebar").classList.toggle("hidden", v!=="steps");
+}));
+
+$("copyBtn").addEventListener("click",async ()=>{
+  let md=`# Variant Explorer — progress (v${VERSION})\n\n`;
+  STEPS.forEach((s,i)=>{ const st=get(s.id);
+    md+=`## ${i+1}. ${s.title}  [${LABELS[st.status]}]\n`; if(st.notes) md+=st.notes.trim()+"\n"; md+="\n"; });
+  try{ await navigator.clipboard.writeText(md); $("copyBtn").textContent="Copied ✓";
+    setTimeout(()=>$("copyBtn").textContent="Copy progress",1500);}
+  catch(e){ window.prompt("Copy your progress:", md); }
+});
+
+$("foot").textContent="Variant Explorer · living execution plan — edit cheaply, track honestly.";
+
+(async function init(){
+  renderProgress(); renderSteps(); renderLog(); renderAbout();
+  if(supportsFSA){
+    try{
+      const h=await idbGet("planHandle");
+      if(h){ fileHandle=h; if(await verifyPermission(h,false)){ await readFromFile(); renderSteps(); renderProgress(); } }
+    }catch(e){}
+  }
+  renderFileBar();
+})();
+</script>
+</body>
+</html>
